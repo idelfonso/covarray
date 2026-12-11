@@ -92,6 +92,31 @@ jobs:
           mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
           cmake --workflow --preset asan-ubsan
 
+  tsan:
+    name: tsan
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/idelfonso/covarray-dev:sha-d74c8da
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+      options: --user root
+    steps:
+      - uses: actions/checkout@v5
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Cache vcpkg binaries
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-tsan-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}
+          restore-keys: vcpkg-tsan-
+
+      - name: Configure, build and test (tsan preset)
+        run: |
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          cmake --workflow --preset tsan
+
   format:
     name: format
     runs-on: ubuntu-24.04

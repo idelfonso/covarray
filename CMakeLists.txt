@@ -39,6 +39,7 @@ target_compile_options(
 )
 
 find_package(nlohmann_json CONFIG REQUIRED)
+find_package(Threads REQUIRED)
 
 add_library(
     covarray
@@ -51,6 +52,7 @@ add_library(
     src/binary_format.cpp
     src/verify.cpp
     src/verify_report.cpp
+    src/thread_pool.cpp
 )
 add_library(covarray::covarray ALIAS covarray)
 
@@ -64,6 +66,9 @@ target_compile_features(covarray PUBLIC cxx_std_23)
 # named in a public header, so it stays PRIVATE: consumers of
 # covarray::covarray don't need it on their own include path.
 target_link_libraries(covarray PRIVATE covarray_warnings nlohmann_json::nlohmann_json)
+# PUBLIC: thread_pool.hpp exposes std::jthread, so consumers need the
+# platform's thread library at link time too.
+target_link_libraries(covarray PUBLIC Threads::Threads)
 
 option(COVARRAY_BUILD_TESTS "Build tests" ${PROJECT_IS_TOP_LEVEL})
 if(COVARRAY_BUILD_TESTS)

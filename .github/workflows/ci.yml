@@ -172,8 +172,12 @@ jobs:
           if [ -z "$base" ] || ! git cat-file -e "$base" 2>/dev/null; then
             base=$(git rev-parse HEAD~1)
           fi
+          # bench/ and fuzz/ are only built by their own presets (bench,
+          # fuzz), so the dev preset's compile_commands.json has no entries
+          # for them, and their dependencies (Google Benchmark, libFuzzer)
+          # aren't available here: clang-tidy would fail on a missing header.
           git diff --name-only --diff-filter=ACMR "$base" HEAD -- '*.cpp' '*.hpp' '*.h' '*.cc' \
-            > changed_files.txt || true
+            ':!bench/**' ':!fuzz/**' > changed_files.txt || true
           if [ -s changed_files.txt ]; then
             xargs -a changed_files.txt clang-tidy -p build/dev
           else

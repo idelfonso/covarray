@@ -10,40 +10,40 @@
 
 namespace covarray {
 
-// A set of columns that must never simultaneously take a given set of
-// values. `columns` and `values` have the same size; `values[i]` is the
-// forbidden value for `columns[i]`. Example: if column 0 is "OS" (0 =
-// Linux, 1 = Windows, 2 = macOS) and column 2 is "browser" (0 = Chrome,
-// 1 = Firefox, 2 = Safari), `{.columns = {0, 2}, .values = {0, 2}}`
-// forbids any row with OS = Linux and browser = Safari at the same time,
-// since Safari doesn't run on Linux (every other OS/browser pairing is
-// still allowed, including Safari on macOS and Chrome on Linux).
+/// A set of columns that must never simultaneously take a given set of
+/// values. `columns` and `values` have the same size; `values[i]` is the
+/// forbidden value for `columns[i]`. Example: if column 0 is "OS" (0 =
+/// Linux, 1 = Windows, 2 = macOS) and column 2 is "browser" (0 = Chrome,
+/// 1 = Firefox, 2 = Safari), `{.columns = {0, 2}, .values = {0, 2}}`
+/// forbids any row with OS = Linux and browser = Safari at the same time,
+/// since Safari doesn't run on Linux (every other OS/browser pairing is
+/// still allowed, including Safari on macOS and Chrome on Linux).
 struct ForbiddenTuple {
     std::vector<std::uint8_t> columns;
     std::vector<std::uint8_t> values;
 };
 
-// Describes the covering array to construct. A `Spec` is only ever
-// constructed validated: there is no way to hold one whose fields violate
-// the invariants `create` checks.
-//
-// Deliberately absent: the number of rows N. N is the *output* of
-// construction (the algorithm searches for a good, ideally minimal, N for
-// the requested strength/levels), not an input describing what to cover —
-// this is why the plan has a `bounds` command to estimate N from (t, k, v)
-// rather than have the caller pick it. A finished `CoveringArray` carries
-// its own N as its row count; a future fixed-N decision-problem search
-// (e.g. simulated annealing asking "does an N-row CA exist?") would take N
-// as a construction option, not add it here, since it's a parameter of
-// *how* to search, not of *what* to cover.
+/// Describes the covering array to construct. A `Spec` is only ever
+/// constructed validated: there is no way to hold one whose fields violate
+/// the invariants `create` checks.
+///
+/// Deliberately absent: the number of rows N. N is the *output* of
+/// construction (the algorithm searches for a good, ideally minimal, N for
+/// the requested strength/levels), not an input describing what to cover —
+/// this is why the plan has a `bounds` command to estimate N from (t, k, v)
+/// rather than have the caller pick it. A finished `CoveringArray` carries
+/// its own N as its row count; a future fixed-N decision-problem search
+/// (e.g. simulated annealing asking "does an N-row CA exist?") would take N
+/// as a construction option, not add it here, since it's a parameter of
+/// *how* to search, not of *what* to cover.
 class Spec {
   public:
-    // `seed_rows`: rows a construction must include as-is (e.g. existing
-    // regression tests or a previous array being extended) instead of
-    // building from scratch; the rest of the array fills in whatever
-    // t-tuples these rows don't already cover. Not yet used by anything —
-    // construction doesn't exist yet — but already validated here (row
-    // length and per-column value range) so it's ready when it does.
+    /// `seed_rows`: rows a construction must include as-is (e.g. existing
+    /// regression tests or a previous array being extended) instead of
+    /// building from scratch; the rest of the array fills in whatever
+    /// t-tuples these rows don't already cover. Not yet used by anything —
+    /// construction doesn't exist yet — but already validated here (row
+    /// length and per-column value range) so it's ready when it does.
     [[nodiscard]] static auto create(
         unsigned strength, std::vector<std::uint8_t> levels,
         std::vector<ForbiddenTuple> forbidden_tuples = {},

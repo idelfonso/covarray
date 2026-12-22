@@ -14,7 +14,7 @@ permissions:
   packages: read
 
 # Every Linux job runs inside the dev image published by dev-image.yml.
-# To move to a new image: change the tag in all four jobs below in one PR,
+# To move to a new image: change the tag in every job below in one PR,
 # so CI on that PR proves the new image works before it reaches main.
 
 env:
@@ -116,6 +116,175 @@ jobs:
         run: |
           mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
           cmake --workflow --preset tsan
+
+  # Clang with LLVM's libc++, whose lack of std::move_only_function makes
+  # ThreadPool run on detail::UniqueTask (covarray/task.hpp). Its vcpkg
+  # dependencies are built against libc++ too (cmake/triplets/).
+  libcxx:
+    name: build-test (clang-23, libc++)
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/idelfonso/covarray-dev:sha-d74c8da
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+      options: --user root
+    steps:
+      - uses: actions/checkout@v5
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Cache vcpkg binaries
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-libcxx-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json', 'cmake/triplets/**', 'cmake/toolchains/**') }}
+          restore-keys: vcpkg-libcxx-
+
+      - name: Configure, build and test (libcxx preset)
+        run: |
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          cmake --workflow --preset libcxx
+
+  # MSVC and AppleClang aren't known to build covarray yet, so these two
+  # jobs report without failing CI. Remove continue-on-error from each once
+  # it passes.
+  msvc:
+    name: build-test (msvc)
+    runs-on: windows-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Cache vcpkg binaries
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-msvc-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}
+          restore-keys: vcpkg-msvc-
+
+      # Puts cl.exe and the Windows SDK on PATH, for the Ninja generator.
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      - name: Configure, build and test (dev preset)
+        shell: bash
+        env:
+          CC: cl
+          CXX: cl
+        run: |
+          export VCPKG_ROOT="$VCPKG_INSTALLATION_ROOT"
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          cmake --workflow --preset dev
+
+  appleclang:
+    name: build-test (appleclang)
+    runs-on: macos-latest
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Cache vcpkg binaries
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-appleclang-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}
+          restore-keys: vcpkg-appleclang-
+
+      - name: Install Ninja and vcpkg
+        run: |
+          brew install ninja
+          git clone --depth 1 https://github.com/microsoft/vcpkg.git "$RUNNER_TEMP/vcpkg"
+          "$RUNNER_TEMP/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+          echo "VCPKG_ROOT=$RUNNER_TEMP/vcpkg" >> "$GITHUB_ENV"
+
+      - name: Configure, build and test (dev preset)
+        run: |
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          c++ --version
+          cmake --workflow --preset dev
+
+  # Installs covarray and builds the examples/ consumers against it: the
+  # CMake package (find_package), pkg-config, and FetchContent from this
+  # checkout.
+  package:
+    name: package
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/idelfonso/covarray-dev:sha-d74c8da
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+      options: --user root
+    steps:
+      - uses: actions/checkout@v5
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Cache vcpkg binaries
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-gcc-16-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}
+          restore-keys: vcpkg-gcc-16-
+
+      - name: Build and install (release preset)
+        run: |
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          cmake --preset release -DCOVARRAY_BUILD_TESTS=OFF
+          cmake --build --preset release
+          cmake --install build/release --prefix "$RUNNER_TEMP/prefix"
+
+      - name: find_package consumer
+        run: |
+          cmake -S examples/find_package -B build/example-find-package -G Ninja \
+            -DCMAKE_PREFIX_PATH="$RUNNER_TEMP/prefix"
+          cmake --build build/example-find-package
+          build/example-find-package/covarray_example
+
+      - name: pkg-config consumer
+        run: |
+          PKG_CONFIG_PATH="$RUNNER_TEMP/prefix/lib/pkgconfig" make -C examples/pkg_config
+          examples/pkg_config/covarray_example
+
+      - name: FetchContent consumer
+        run: |
+          cmake -S examples/fetchcontent -B build/example-fetchcontent -G Ninja \
+            -DCMAKE_TOOLCHAIN_FILE="$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" \
+            -DVCPKG_MANIFEST_DIR="$GITHUB_WORKSPACE" \
+            -DCOVARRAY_SOURCE_DIR="$GITHUB_WORKSPACE"
+          cmake --build build/example-fetchcontent
+          build/example-fetchcontent/covarray_example
+
+  # Builds the docs site (Doxygen XML -> Sphinx + Breathe) with Sphinx
+  # warnings as errors, and keeps the HTML as an artifact.
+  docs:
+    name: docs
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/idelfonso/covarray-dev:sha-d74c8da
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+      options: --user root
+    steps:
+      - uses: actions/checkout@v5
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Cache vcpkg binaries
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-gcc-16-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}
+          restore-keys: vcpkg-gcc-16-
+
+      - name: Build the docs site
+        run: |
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          cmake --preset release -DCOVARRAY_BUILD_DOCS=ON -DCOVARRAY_BUILD_TESTS=OFF -DCOVARRAY_BUILD_CLI=OFF
+          cmake --build --preset release --target docs
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: docs-html
+          path: build/release/docs/html
 
   format:
     name: format

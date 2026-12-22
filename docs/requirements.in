@@ -1,0 +1,5 @@
+# Direct dependencies of the docs site; docs/requirements.txt pins them.
+sphinx
+breathe
+myst-parser
+furo

@@ -77,30 +77,60 @@ struct SubsetScratch {
     std::vector<std::uint64_t> table_entries;
     std::vector<std::vector<std::uint64_t>> tables;
     std::size_t valid_tables = 0;
+    // The indices of the current subset's uncovered tuples, as the bitset
+    // scan finds them.
+    std::vector<std::uint64_t> missing_indices;
+
+    // The automatic kernel choice for the last tuple count seen
+    // (`KernelContext::use_bitsets`). It only depends on that count, which
+    // is the same for every subset of a uniform-level array, so this
+    // saves its two 64-bit divisions on almost every subset. 0 is never a
+    // real tuple count (every level is at least 1).
+    std::uint64_t cached_total = 0;
+    bool cached_use_bitsets = false;
 };
 
 constexpr std::uint64_t word_bits = 64;
 constexpr auto wildcard_row = std::numeric_limits<std::uint64_t>::max();
 
-// Fills `scratch.levels` and `scratch.weights` for `columns`, and returns
-// the subset's tuple count (the product of its levels). The weights make
-// `sum(values[i] * weights[i])` equal `rank_tuple(levels, values)` (most
-// significant digit first), without the per-row Horner loop's dependency
-// chain.
-auto prepare_subset(
+// Fills `scratch.levels` for `columns`, and returns the subset's tuple
+// count (the product of its levels). Writes through a local pointer: a
+// `uint8_t` store may alias anything, so writing through the vector
+// would make the compiler reload its data pointer on every iteration.
+auto prepare_levels(
     std::span<const std::uint8_t> levels, std::span<const std::size_t> columns,
     SubsetScratch& scratch
 ) -> std::uint64_t {
     const auto t = columns.size();
-    scratch.levels.resize(t);
-    scratch.weights.resize(t);
+    if (scratch.levels.size() != t) {
+        scratch.levels.resize(t);
+    }
+    auto* out = scratch.levels.data();
+    std::uint64_t total = 1;
+    for (std::size_t i = 0; i < t; ++i) {
+        const auto level = levels[columns[i]];
+        out[i] = level;
+        total *= level;
+    }
+    return total;
+}
+
+// Fills `scratch.weights` from `scratch.levels` (`prepare_levels`), for
+// the row kernel only: they make `sum(values[i] * weights[i])` equal
+// `rank_tuple(levels, values)` (most significant digit first), without
+// the per-row Horner loop's dependency chain.
+auto prepare_weights(SubsetScratch& scratch) -> void {
+    const auto t = scratch.levels.size();
+    if (scratch.weights.size() != t) {
+        scratch.weights.resize(t);
+    }
+    const auto* levels = scratch.levels.data();
+    auto* weights = scratch.weights.data();
     std::uint64_t place = 1;
     for (std::size_t i = t; i-- > 0;) {
-        scratch.levels[i] = levels[columns[i]];
-        scratch.weights[i] = place;
-        place *= scratch.levels[i];
+        weights[i] = place;
+        place *= levels[i];
     }
-    return place;
 }
 
 // Row `r` projected onto `columns`, as a tuple index; or `wildcard_row` if
@@ -309,7 +339,7 @@ intersects_avx2(const std::uint64_t* a, const std::uint64_t* b, std::size_t word
 // Brings `scratch.tables[0..t-2]` up to date for `columns`' first t-1
 // columns, rebuilding only from the first column that differs from the
 // ones they were built for. `scratch.levels` must already be `columns`'
-// levels (`prepare_subset`).
+// levels (`prepare_levels`).
 auto update_prefix_tables(
     const ColumnBitsets& bitsets, std::span<const std::size_t> columns, SubsetScratch& scratch
 ) -> void {
@@ -356,26 +386,34 @@ auto update_prefix_tables(
     scratch.valid_tables = prefix;
 }
 
-// Calls `on_missing(index)` for every uncovered tuple of `columns`, in
-// increasing tuple-index order (the prefix tuple is the more significant
-// part, matching `rank_tuple`), until it returns `true`. Precondition:
-// `update_prefix_tables` was called for `columns`.
-template <typename OnMissing>
+// Appends the index of every uncovered tuple of the current subset to
+// `out`, in increasing tuple-index order (the prefix tuple is the more
+// significant part, matching `rank_tuple`); with `first_only`, stops
+// after the first. `last_column` is the subset's last column and `t` its
+// size. Precondition: `update_prefix_tables` was called for the subset.
+//
+// Plain arguments that fit in registers, and indices out rather than a
+// callback: the AVX2 copy below can't be inlined into its caller (see
+// there), and passing it a callback's captures built that argument block
+// on the stack on every call, which the profile showed stalling on
+// store-to-load forwarding (docs/performance.md).
 auto scan_bitset_tuples(
-    const ColumnBitsets& bitsets, std::span<const std::size_t> columns,
-    const SubsetScratch& scratch, OnMissing on_missing
+    const ColumnBitsets& bitsets, std::size_t last_column, const SubsetScratch& scratch,
+    std::size_t t, bool first_only, std::vector<std::uint64_t>& out
 ) -> void {
-    const auto t = columns.size();
     const auto words = bitsets.words;
     const std::size_t level = scratch.levels[t - 1];
-    const auto* last = bitsets.of(columns[t - 1], 0);
+    const auto* last = bitsets.of(last_column, 0);
     const auto entries = scratch.table_entries[t - 2];
     const auto* prefix = scratch.tables[t - 2].data();
     for (std::uint64_t q = 0; q < entries; ++q) {
         const auto* p = prefix + (q * words);
         for (std::size_t x = 0; x < level; ++x) {
-            if (!intersects(p, last + (x * words), words) && on_missing((q * level) + x)) {
-                return;
+            if (!intersects(p, last + (x * words), words)) {
+                out.push_back((q * level) + x);
+                if (first_only) {
+                    return;
+                }
             }
         }
     }
@@ -385,24 +423,24 @@ auto scan_bitset_tuples(
 // `scan_bitset_tuples` with `intersects_avx2`. A separate copy of the loop
 // rather than a shared template: a function without the AVX2 target
 // attribute can't inline `intersects_avx2`, so the loop that calls it per
-// tuple has to carry the attribute itself. (`on_missing`, which has no
-// target attribute, can still be inlined into it.)
-template <typename OnMissing>
+// tuple has to carry the attribute itself.
 __attribute__((target("avx2"))) auto scan_bitset_tuples_avx2(
-    const ColumnBitsets& bitsets, std::span<const std::size_t> columns,
-    const SubsetScratch& scratch, OnMissing on_missing
+    const ColumnBitsets& bitsets, std::size_t last_column, const SubsetScratch& scratch,
+    std::size_t t, bool first_only, std::vector<std::uint64_t>& out
 ) -> void {
-    const auto t = columns.size();
     const auto words = bitsets.words;
     const std::size_t level = scratch.levels[t - 1];
-    const auto* last = bitsets.of(columns[t - 1], 0);
+    const auto* last = bitsets.of(last_column, 0);
     const auto entries = scratch.table_entries[t - 2];
     const auto* prefix = scratch.tables[t - 2].data();
     for (std::uint64_t q = 0; q < entries; ++q) {
         const auto* p = prefix + (q * words);
         for (std::size_t x = 0; x < level; ++x) {
-            if (!intersects_avx2(p, last + (x * words), words) && on_missing((q * level) + x)) {
-                return;
+            if (!intersects_avx2(p, last + (x * words), words)) {
+                out.push_back((q * level) + x);
+                if (first_only) {
+                    return;
+                }
             }
         }
     }
@@ -452,7 +490,8 @@ struct KernelContext {
         }
     }
 
-    [[nodiscard]] auto use_bitsets(std::uint64_t total, std::size_t t) const noexcept -> bool {
+    [[nodiscard]] auto
+    use_bitsets(std::uint64_t total, std::size_t t, SubsetScratch& scratch) const noexcept -> bool {
         switch (kernel) {
         case detail::SubsetKernel::rows:
             return false;
@@ -462,23 +501,34 @@ struct KernelContext {
         case detail::SubsetKernel::automatic:
             break;
         }
-        return bitsets_are_cheaper(total, t, array.rows(), bitsets.words);
+        if (total != scratch.cached_total) {
+            scratch.cached_total = total;
+            scratch.cached_use_bitsets = bitsets_are_cheaper(total, t, array.rows(), bitsets.words);
+        }
+        return scratch.cached_use_bitsets;
     }
 
     // The bitset kernel for one subset: brings the prefix tables up to
-    // date, then scans its tuples with the AVX2 test when available.
-    template <typename OnMissing>
+    // date, then puts the indices of its uncovered tuples (only the first,
+    // with `first_only`) in `scratch.missing_indices`, using the AVX2 test
+    // when available.
     auto scan_bitsets(
-        std::span<const std::size_t> columns, SubsetScratch& scratch, OnMissing on_missing
+        std::span<const std::size_t> columns, SubsetScratch& scratch, bool first_only
     ) const -> void {
         update_prefix_tables(bitsets, columns, scratch);
+        scratch.missing_indices.clear();
+        const auto t = columns.size();
 #if COVARRAY_HAVE_AVX2_KERNEL
         if (simd) {
-            scan_bitset_tuples_avx2(bitsets, columns, scratch, on_missing);
+            scan_bitset_tuples_avx2(
+                bitsets, columns[t - 1], scratch, t, first_only, scratch.missing_indices
+            );
             return;
         }
 #endif
-        scan_bitset_tuples(bitsets, columns, scratch, on_missing);
+        scan_bitset_tuples(
+            bitsets, columns[t - 1], scratch, t, first_only, scratch.missing_indices
+        );
     }
 
   private:
@@ -511,7 +561,7 @@ auto check_subset_index(
     const KernelContext& context, std::span<const std::size_t> columns,
     std::vector<MissingTuple>& missing, SubsetScratch& scratch
 ) -> std::uint64_t {
-    const auto total = prepare_subset(context.levels, columns, scratch);
+    const auto total = prepare_levels(context.levels, columns, scratch);
     const auto add = [&](std::uint64_t index) -> bool {
         missing.push_back(
             MissingTuple{
@@ -521,10 +571,14 @@ auto check_subset_index(
         );
         return false;
     };
-    if (context.use_bitsets(total, columns.size())) {
-        context.scan_bitsets(columns, scratch, add);
+    if (context.use_bitsets(total, columns.size(), scratch)) {
+        context.scan_bitsets(columns, scratch, false);
+        for (const auto index : scratch.missing_indices) {
+            add(index);
+        }
         return total;
     }
+    prepare_weights(scratch);
     if (!mark_covered<false>(context.array, columns, total, scratch)) {
         for_each_uncovered(scratch.words, total, add);
     }
@@ -538,7 +592,7 @@ auto check_subset_index(
 auto check_subset_fast(
     const KernelContext& context, std::span<const std::size_t> columns, SubsetScratch& scratch
 ) -> std::optional<MissingTuple> {
-    const auto total = prepare_subset(context.levels, columns, scratch);
+    const auto total = prepare_levels(context.levels, columns, scratch);
     std::optional<MissingTuple> first;
     const auto take = [&](std::uint64_t index) -> bool {
         first = MissingTuple{
@@ -547,10 +601,14 @@ auto check_subset_fast(
         };
         return true;
     };
-    if (context.use_bitsets(total, columns.size())) {
-        context.scan_bitsets(columns, scratch, take);
+    if (context.use_bitsets(total, columns.size(), scratch)) {
+        context.scan_bitsets(columns, scratch, true);
+        if (!scratch.missing_indices.empty()) {
+            take(scratch.missing_indices.front());
+        }
         return first;
     }
+    prepare_weights(scratch);
     if (!mark_covered<true>(context.array, columns, total, scratch)) {
         for_each_uncovered(scratch.words, total, take);
     }

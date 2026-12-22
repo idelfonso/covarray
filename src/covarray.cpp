@@ -3,7 +3,7 @@
 namespace covarray {
 
 auto version() noexcept -> const char* {
-    return "0.1.0";
+    return version_string;
 }
 
 } // namespace covarray

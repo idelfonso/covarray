@@ -1,0 +1,44 @@
+# Covering array sizes, t=3, v=7
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/3-7-ca.html (Wayback 20201127133425)
+k	N	source
+8	343	orthogonal array
+9	472	simulated annealing (CKRS)
+10	479	simulated annealing (CKRS)
+16	637	Chateauneuf-Kreher doubling
+45	679	SCPHF LFSR (TJ-IM)
+57	685	Raaphorst-Moura-Stevens
+58	979	Add a factor
+64	1014	SCPHF Conditional Expectation (CLS) fuse
+90	1015	SCPHF Sim Annealing (TJ-IM)
+94	1027	CPHF Sim Annealing (TJ-IM)
+170	1183	Cyclotomy (Torres-Jimenez)
+183	1309	Path-Restricted SCPHF RE (CLS)
+227	1351	SCPHF Conditional Expectation (CLS)
+237	1369	CPHF Sim Annealing (TJ-IM)
+315	1519	Colbourn-Martirosyan-TVT-Walker
+316	1524	Cohen-Colbourn-Ling
+399	1525	Colbourn-Martirosyan-TVT-Walker
+400	1566	Cohen-Colbourn-Ling
+430	1645	Path-Restricted SCPHF RE (CLS)
+546	1687	SCPHF Conditional Expectation (CLS)
+557	1711	CPHF Sim Annealing (TJ-IM)
+591	1813	Path-Restricted SCPHF RE (CLS)
+693	1855	Path-Restricted SCPHF RE (CLS)
+752	1897	Path-Restricted SCPHF RE (CLS)
+854	1939	Path-Restricted SCPHF RE (CLS)
+942	1981	Path-Restricted SCPHF RE (CLS)
+1291	2023	SCPHF Conditional Expectation (CLS)
+1308	2149	Path-Restricted SCPHF RE (CLS)
+1491	2191	Path-Restricted SCPHF RE (CLS)
+1649	2233	Path-Restricted SCPHF RE (CLS)
+1900	2275	Path-Restricted SCPHF RE (CLS)
+2086	2317	Path-Restricted SCPHF RE (CLS)
+2974	2359	SCPHF Conditional Expectation (CLS)
+3302	2527	Path-Restricted SCPHF RE (CLS)
+3669	2569	Path-Restricted SCPHF RE (CLS)
+4159	2611	Path-Restricted SCPHF RE (CLS)
+4680	2653	Path-Restricted SCPHF RE (CLS)
+6852	2695	SCPHF Conditional Expectation (CLS)
+7119	2863	Path-Restricted SCPHF RE (CLS)
+8145	2905	Path-Restricted SCPHF RE (CLS)
+10000	2947	Path-Restricted SCPHF RE (CLS)

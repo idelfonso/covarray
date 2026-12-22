@@ -92,6 +92,31 @@ jobs:
           mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
           cmake --workflow --preset asan-ubsan
 
+  tsan:
+    name: tsan
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/idelfonso/covarray-dev:sha-d74c8da
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+      options: --user root
+    steps:
+      - uses: actions/checkout@v5
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Cache vcpkg binaries
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-tsan-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}
+          restore-keys: vcpkg-tsan-
+
+      - name: Configure, build and test (tsan preset)
+        run: |
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          cmake --workflow --preset tsan
+
   format:
     name: format
     runs-on: ubuntu-24.04
@@ -147,8 +172,12 @@ jobs:
           if [ -z "$base" ] || ! git cat-file -e "$base" 2>/dev/null; then
             base=$(git rev-parse HEAD~1)
           fi
+          # bench/ and fuzz/ are only built by their own presets (bench,
+          # fuzz), so the dev preset's compile_commands.json has no entries
+          # for them, and their dependencies (Google Benchmark, libFuzzer)
+          # aren't available here: clang-tidy would fail on a missing header.
           git diff --name-only --diff-filter=ACMR "$base" HEAD -- '*.cpp' '*.hpp' '*.h' '*.cc' \
-            > changed_files.txt || true
+            ':!bench/**' ':!fuzz/**' > changed_files.txt || true
           if [ -s changed_files.txt ]; then
             xargs -a changed_files.txt clang-tidy -p build/dev
           else

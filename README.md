@@ -35,14 +35,26 @@ cmake --build build/dev --target covarray_cli
 This produces `build/dev/apps/cli/covarray`.
 
 `covarray verify` checks a covering array file against its own declared
-strength, or an override:
+strength, or an override. By default it runs a fail-fast check that stops
+as soon as any thread finds a missing tuple and reports that one (on a
+non-covering array, which one can vary between runs and thread counts);
+`--index` or `--reference` enumerate every missing tuple and report
+coverage % instead:
 
 ```bash
 covarray verify data/ipogf/t3_v2_k6_N14.txt
 covarray verify data/ipogf/t3_v2_k6_N14.txt -t 2            # check against a different strength
-covarray verify data/ipogf/t3_v2_k6_N14.txt --fast          # stop at the first missing tuple
+covarray verify data/ipogf/t3_v2_k6_N14.txt --index         # list every missing tuple, coverage %
+covarray verify data/ipogf/t3_v2_k6_N14.txt --reference     # same, via the naive reference verifier
 covarray verify data/ipogf/t3_v2_k6_N14.txt -o missing.txt  # write every missing tuple to a file
+covarray verify data/ipogf/t3_v2_k6_N14.txt -j 4            # use 4 worker threads
 ```
+
+`--fast` and `--index` run in parallel by default, on every hardware thread
+(fewer for small arrays, where starting threads costs more than it saves).
+`--index` gives the same output as a single-threaded run (`-j 1`); `--fast`
+gives the same verdict. `-j` is capped at the hardware thread count, and
+`--reference` is always single-threaded.
 
 `covarray info` prints a file's N, k, t and levels:
 
@@ -54,7 +66,12 @@ Supported file formats are `.txt`, `.csv`, `.json` and `.bin`, dispatched
 by extension (see `docs/design/ca-file-format.md` for the text format).
 Exit codes: `0` fully covering, `1` not covering, `2` usage error, `3`
 file/parse error. Run `covarray <subcommand> --help` for the full option
-list.
+list, and `covarray --version` for the version.
+
+The `data/` directory holds sample covering arrays from NIST's IPOG-F
+results (`data/ipogf/`) and Colbourn's tables of best-known covering array
+sizes for t=2..6 and v=2..25 (`data/colbourn_tables/`); see
+[data/README.md](data/README.md).
 
 ## Roadmap
 
@@ -96,6 +113,8 @@ Architecture decisions and file-format specs live under `docs/`:
   `.txt`/`.csv` grammar, comments, and wildcard conventions.
 - [Covering array binary file format](docs/design/ca-binary-format.md) —
   the versioned `.bin` layout.
+- [Benchmarks](bench/README.md) — the verifier benchmark suite, how to run
+  it (`bench` preset), and recorded results.
 
 ## Contributing
 

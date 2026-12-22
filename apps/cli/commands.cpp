@@ -8,6 +8,7 @@
 #include <expected>
 #include <format>
 #include <fstream>
+#include <thread>
 #include <utility>
 #include <vector>
 
@@ -34,12 +35,22 @@ constexpr std::size_t max_missing_tuples_shown = 5;
 
 } // namespace
 
+auto effective_thread_count(unsigned requested, unsigned hardware_threads) noexcept -> unsigned {
+    if (hardware_threads == 0) {
+        return requested;
+    }
+    return std::min(requested, hardware_threads);
+}
+
 auto run_verify(const std::string& path, const VerifyOptions& options) -> CommandResult {
-    if (options.fast && options.missing_tuples_path.has_value()) {
+    const auto method = options.method.value_or(
+        options.missing_tuples_path.has_value() ? VerifyMethod::index : VerifyMethod::fast
+    );
+    if (method == VerifyMethod::fast && options.missing_tuples_path.has_value()) {
         return {
             .code = ExitCode::usage_error,
             .message = "error: --fast and --missing-tuples cannot be combined (fast "
-                       "verification only ever finds the first missing tuple)\n",
+                       "verification stops at the first missing tuple it finds)\n",
         };
     }
 
@@ -71,21 +82,33 @@ auto run_verify(const std::string& path, const VerifyOptions& options) -> Comman
         };
     }
 
-    if (options.fast) {
-        const auto result = verify_fast(parsed->array, *spec);
+    const auto threads =
+        effective_thread_count(options.threads, std::thread::hardware_concurrency());
+
+    if (method == VerifyMethod::fast) {
+        const auto result = threads == 1 ? verify_fast(parsed->array, *spec)
+                                         : verify_fast_parallel(parsed->array, *spec, threads);
         std::string message = std::format("{}\n", *spec);
         if (result.is_covering()) {
             message += "fully covering (fast check)\n";
             return {.code = ExitCode::success, .message = std::move(message)};
         }
         message += std::format(
-            "not covering (fast check); first missing: {}\n",
+            "not covering (fast check); found missing: {}\n",
             format_missing_tuple(*result.first_missing)
         );
         return {.code = ExitCode::not_covering, .message = std::move(message)};
     }
 
-    const auto result = verify_index(parsed->array, *spec);
+    const auto result = [&] -> VerificationResult {
+        if (method == VerifyMethod::reference) {
+            return verify_reference(parsed->array, *spec);
+        }
+        if (threads == 1) {
+            return verify_index(parsed->array, *spec);
+        }
+        return verify_index_parallel(parsed->array, *spec, threads);
+    }();
     std::string message = std::format(
         "{}\ncoverage: {:.4f}% ({}/{} tuples)\n", *spec, result.coverage_percent(),
         result.covered_tuples(), result.total_tuples

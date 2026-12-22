@@ -1,0 +1,93 @@
+# Covering array sizes, t=3, v=20
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/3-20-ca.html (Wayback 20201127133425)
+k	N	source
+6	8000	orthogonal array (Ji-Yin)
+11	8930	ordered design (CCL)
+12	9500	ordered design (CCL)
+14	9690	ordered design (CCL)
+16	9880	ordered design (CCL)
+20	10070	ordered design (CCL)
+21	11990	orthogonal array fuse fuse fuse postop NCK
+22	12000	orthogonal array fuse fuse fuse postop NCK
+23	12012	orthogonal array fuse fuse fuse postop NCK
+24	12026	orthogonal array fuse fuse fuse postop NCK
+25	15209	orthogonal array fuse fuse fuse fuse fuse postop NCK
+26	15219	orthogonal array fuse fuse fuse fuse fuse postop NCK
+28	17936	Chateauneuf-Kreher doubling
+32	18145	Chateauneuf-Kreher doubling
+34	18430	Chateauneuf-Kreher doubling
+36	18677	Chateauneuf-Kreher doubling
+38	18753	Chateauneuf-Kreher doubling
+40	19019	Chateauneuf-Kreher doubling
+42	21566	Chateauneuf-Kreher doubling
+44	21576	Chateauneuf-Kreher doubling
+46	21626	Chateauneuf-Kreher doubling
+48	21640	Chateauneuf-Kreher doubling
+509	24305	SCPHF LFSR (TJ-IM) fuse fuse fuse
+553	24327	Raaphorst-Moura-Stevens fuse fuse fuse
+603	31215	SCPHF LFSR (TJ-IM) fuse fuse fuse fuse fuse
+651	31239	Raaphorst-Moura-Stevens fuse fuse fuse fuse fuse
+1802	36040	Cyclotomy (Colbourn)
+2142	42840	Cyclotomy (Colbourn)
+2162	43220	Cyclotomy (Colbourn)
+2342	46820	Cyclotomy (Colbourn)
+2366	48909	Cohen-Colbourn-Ling
+2371	48966	Cohen-Colbourn-Ling
+2381	48985	Cohen-Colbourn-Ling
+2386	49080	Cohen-Colbourn-Ling
+2391	49137	Cohen-Colbourn-Ling
+2401	49194	Cohen-Colbourn-Ling
+2421	49232	Cohen-Colbourn-Ling
+2501	49251	Cohen-Colbourn-Ling
+2506	49631	Cohen-Colbourn-Ling
+2546	49650	Cohen-Colbourn-Ling
+2601	49672	Cohen-Colbourn-Ling
+2661	49900	Cohen-Colbourn-Ling
+2691	49938	Cohen-Colbourn-Ling
+2761	49957	Cohen-Colbourn-Ling
+2766	49976	Cohen-Colbourn-Ling
+2772	51443	Cohen-Colbourn-Ling
+2838	51531	Cohen-Colbourn-Ling
+2844	51597	Cohen-Colbourn-Ling
+2856	51619	Cohen-Colbourn-Ling
+2862	51729	Cohen-Colbourn-Ling
+2868	51795	Cohen-Colbourn-Ling
+2880	51861	Cohen-Colbourn-Ling
+2904	51905	Cohen-Colbourn-Ling
+3000	51927	Cohen-Colbourn-Ling
+3006	52367	Cohen-Colbourn-Ling
+3054	52389	Cohen-Colbourn-Ling
+3120	52411	Cohen-Colbourn-Ling
+3192	52675	Cohen-Colbourn-Ling
+3228	52719	Cohen-Colbourn-Ling
+3312	52741	Cohen-Colbourn-Ling
+3318	52763	Cohen-Colbourn-Ling
+3331	53921	Cohen-Colbourn-Ling
+3515	54017	Cohen-Colbourn-Ling
+3699	54113	Cohen-Colbourn-Ling
+3787	54209	Cohen-Colbourn-Ling
+3795	54281	Cohen-Colbourn-Ling
+3811	54305	Cohen-Colbourn-Ling
+3819	54425	Cohen-Colbourn-Ling
+3827	54497	Cohen-Colbourn-Ling
+3843	54569	Cohen-Colbourn-Ling
+3875	54617	Cohen-Colbourn-Ling
+4003	54641	Cohen-Colbourn-Ling
+4011	55121	Cohen-Colbourn-Ling
+4075	55145	Cohen-Colbourn-Ling
+4581	55157	Cohen-Colbourn-Ling
+4977	55179	Cohen-Colbourn-Ling
+5090	55265	Cohen-Colbourn-Ling
+5530	55287	Cohen-Colbourn-Ling
+5599	55373	Cohen-Colbourn-Ling
+6083	55395	Cohen-Colbourn-Ling
+6108	55943	Cohen-Colbourn-Ling
+6636	55965	Cohen-Colbourn-Ling
+7189	56155	Cohen-Colbourn-Ling
+7728	56279	Cohen-Colbourn-Ling
+7742	56425	Cohen-Colbourn-Ling
+8144	56447	Cohen-Colbourn-Ling
+8832	56469	Cohen-Colbourn-Ling
+9384	56659	Cohen-Colbourn-Ling
+9671	56827	Cohen-Colbourn-Ling
+10000	56849	Cohen-Colbourn-Ling

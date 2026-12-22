@@ -1,0 +1,114 @@
+# Covering array sizes, t=4, v=10
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/4-10-ca.html (Wayback 20201127133425)
+k	N	source
+5	10000	Derive from strength 5
+6	11957	Augment OA
+7	12855	orthogonal array fuse postop NCK
+8	13397	orthogonal array fuse postop NCK
+9	13998	orthogonal array fuse postop NCK
+10	14282	orthogonal array fuse postop NCK
+11	14429	orthogonal array fuse postop NCK
+12	14562	orthogonal array fuse postop NCK
+13	23342	orthogonal array fuse fuse fuse postop NCK
+14	23889	orthogonal array fuse fuse fuse postop NCK
+15	27233	SCPHF Tabu Search (Walker-Colbourn) fuse postop NCK
+16	27513	SCPHF Tabu Search (Walker-Colbourn) fuse postop NCK
+17	27859	SCPHF Tabu Search (Walker-Colbourn) fuse postop NCK
+20	27949	3-Restricted SCPHF RE (CL) fuse
+21	28979	SCPHF Tabu Search (Walker-Colbourn) fuse postop NCK
+22	29071	SCPHF Tabu Search (Walker-Colbourn) fuse postop NCK
+23	29100	SCPHF Tabu Search (Walker-Colbourn) fuse postop NCK
+24	29159	2-Restricted SCPHF RE (CL) fuse
+43	42579	3-Restricted SCPHF RE (CL) fuse
+47	43789	2-Restricted SCPHF RE (CL) fuse
+49	43899	SCPHF Random Extension (CLS) fuse
+80	55889	3,3-Restricted SCPHF RE (CL) fuse
+84	57099	3,2-Restricted SCPHF RE (CL) fuse
+89	57209	3-Restricted SCPHF RE (CL) fuse
+95	58309	2,2-Restricted SCPHF RE (CL) fuse
+96	58419	2-Restricted SCPHF RE (CL) fuse
+99	58529	SCPHF Random Extension (CLS) fuse
+100	58559	CPHF Random Extension (CLS) fuse
+108	67870	Colbourn-Martirosyan-TVT-Walker
+121	69089	Colbourn-Martirosyan-TVT-Walker fuse
+141	70519	3,3-Restricted SCPHF RE (CL) fuse
+160	71729	3,2-Restricted SCPHF RE (CL) fuse
+170	71839	3-Restricted SCPHF RE (CL) fuse
+193	72939	2,2-Restricted SCPHF RE (CL) fuse
+199	73049	2-Restricted SCPHF RE (CL) fuse
+203	73159	SCPHF Random Extension (CLS) fuse
+207	73199	CPHF Random Extension (CLS) fuse
+242	83829	3,3,3-Restricted SCPHF RE (CL) fuse
+287	85149	3,3-Restricted SCPHF RE (CL) fuse
+309	86359	3,2-Restricted SCPHF RE (CL) fuse
+329	86469	3-Restricted SCPHF RE (CL) fuse
+377	87569	2,2-Restricted SCPHF RE (CL) fuse
+383	87679	2-Restricted SCPHF RE (CL) fuse
+394	87789	SCPHF Random Extension (CLS) fuse
+396	87839	CPHF Random Extension (CLS) fuse
+462	98459	3,3,3-Restricted SCPHF RE (CL) fuse
+518	99779	3,3-Restricted SCPHF RE (CL) fuse
+606	100989	3,2-Restricted SCPHF RE (CL) fuse
+613	101099	3-Restricted SCPHF RE (CL) fuse
+719	102199	2,2-Restricted SCPHF RE (CL) fuse
+761	102309	2-Restricted SCPHF RE (CL) fuse
+781	102419	SCPHF Random Extension (CLS) fuse
+782	102479	CPHF Random Extension (CLS) fuse
+942	113089	3,3,3-Restricted SCPHF RE (CL) fuse
+1046	114409	3,3-Restricted SCPHF RE (CL) fuse
+1184	115619	3,2-Restricted SCPHF RE (CL) fuse
+1202	115729	3-Restricted SCPHF RE (CL) fuse
+1253	116829	2,2-Restricted SCPHF RE (CL) fuse
+1480	116939	2-Restricted SCPHF RE (CL) fuse
+1507	117049	SCPHF Random Extension (CLS) fuse
+1508	117119	CPHF Random Extension (CLS) fuse
+2556	131679	SCPHF Random Extension (CLS) fuse
+2595	131759	CPHF Random Extension (CLS) fuse
+2596	163709	Add a factor
+2597	172709	Add a factor
+2640	191786	Colbourn-Martirosyan-TVT-Walker
+2904	192479	Colbourn-Martirosyan-TVT-Walker
+2926	192749	Colbourn-Martirosyan-TVT-Walker
+2960	193235	Colbourn-Martirosyan-TVT-Walker
+3014	193345	Colbourn-Martirosyan-TVT-Walker
+3016	193415	Colbourn-Martirosyan-TVT-Walker
+3258	204212	Colbourn-Martirosyan-TVT-Walker
+3290	207118	Colbourn-Martirosyan-TVT-Walker
+3620	208218	Colbourn-Martirosyan-TVT-Walker
+3708	209555	Colbourn-Martirosyan-TVT-Walker
+3948	209665	Colbourn-Martirosyan-TVT-Walker
+3982	210632	Colbourn-Martirosyan-TVT-Walker
+4344	210765	Colbourn-Martirosyan-TVT-Walker
+4356	211479	Colbourn-Martirosyan-TVT-Walker fuse
+4368	218514	Colbourn-Martirosyan-TVT-Walker
+4524	219191	Colbourn-Martirosyan-TVT-Walker
+4596	219301	Colbourn-Martirosyan-TVT-Walker
+4680	219405	Colbourn-Martirosyan-TVT-Walker
+4728	219411	Colbourn-Martirosyan-TVT-Walker
+4752	219461	Colbourn-Martirosyan-TVT-Walker
+4872	219801	Colbourn-Martirosyan-TVT-Walker
+4920	219999	Colbourn-Martirosyan-TVT-Walker
+4992	220296	Colbourn-Martirosyan-TVT-Walker
+5112	220530	Colbourn-Martirosyan-TVT-Walker
+5190	220610	Colbourn-Martirosyan-TVT-Walker
+5698	232549	Colbourn-Martirosyan-TVT-Walker fuse
+6050	233759	Colbourn-Martirosyan-TVT-Walker fuse
+6216	240575	Colbourn-Martirosyan-TVT-Walker
+6264	241785	Colbourn-Martirosyan-TVT-Walker
+6471	242057	Colbourn-Martirosyan-TVT-Walker
+6480	242167	Colbourn-Martirosyan-TVT-Walker
+6666	242559	Colbourn-Martirosyan-TVT-Walker fuse
+6743	242669	Colbourn-Martirosyan-TVT-Walker fuse
+6849	243219	Colbourn-Martirosyan-TVT-Walker
+7029	243329	Colbourn-Martirosyan-TVT-Walker
+7038	243389	Colbourn-Martirosyan-TVT-Walker
+7909	243769	Colbourn-Martirosyan-TVT-Walker fuse
+8371	243879	Colbourn-Martirosyan-TVT-Walker fuse
+8591	243989	Colbourn-Martirosyan-TVT-Walker fuse
+8602	244049	Colbourn-Martirosyan-TVT-Walker fuse
+8778	247974	Colbourn-Martirosyan-TVT-Walker
+8784	249064	Colbourn-Martirosyan-TVT-Walker
+9132	250112	Colbourn-Martirosyan-TVT-Walker
+9372	250222	Colbourn-Martirosyan-TVT-Walker
+9384	250282	Colbourn-Martirosyan-TVT-Walker
+10000	254659	Colbourn-Martirosyan-TVT-Walker fuse

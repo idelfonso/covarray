@@ -1,0 +1,55 @@
+# Covering array sizes, t=3, v=12
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/3-12-ca.html (Wayback 20201127133425)
+k	N	source
+6	1728	orthogonal array (Ji-Yin)
+11	2046	ordered design (CCL)
+12	2158	orthogonal array fuse postop NCK
+13	2164	orthogonal array fuse postop NCK
+14	2170	orthogonal array fuse postop NCK
+15	3486	orthogonal array fuse fuse fuse fuse postop NCK
+16	3564	orthogonal array fuse fuse fuse fuse postop NCK
+17	3615	orthogonal array fuse fuse fuse fuse postop NCK
+18	3647	orthogonal array fuse fuse fuse fuse postop NCK
+20	3806	Chateauneuf-Kreher doubling
+22	3828	Chateauneuf-Kreher doubling
+24	3962	Chateauneuf-Kreher doubling
+26	3968	Chateauneuf-Kreher doubling
+28	3985	Chateauneuf-Kreher doubling
+29	4299	SCPHF (Sherwood-Martirosyan-Colbourn) fuse postop NCK
+59	4362	SCPHF (Sherwood-Martirosyan-Colbourn) fuse postop NCK
+159	4379	SCPHF LFSR (TJ-IM) fuse
+183	4391	Raaphorst-Moura-Stevens fuse
+184	5975	Add a factor
+187	6117	perfect hash family2,364,183T177
+196	6340	Cohen-Colbourn-Ling
+235	6563	SCPHF Conditional Expectation (CLS) fuse
+242	6587	CPHF Sim Annealing (TJ-IM) fuse
+602	7224	Cyclotomy (Colbourn)
+614	7356	Cyclotomy (Colbourn)
+710	8520	Cyclotomy (Colbourn)
+732	8747	SCPHF Conditional Expectation (CLS) fuse
+758	8783	CPHF Random Extension (CLS) fuse
+822	9328	Cohen-Colbourn-Ling
+906	9350	Cohen-Colbourn-Ling
+954	9361	Cohen-Colbourn-Ling
+990	9373	Cohen-Colbourn-Ling
+1086	9384	Cohen-Colbourn-Ling
+1098	9395	Cohen-Colbourn-Ling
+1113	9933	Cohen-Colbourn-Ling
+1281	9945	Cohen-Colbourn-Ling
+1749	10167	Cohen-Colbourn-Ling
+2013	10179	Cohen-Colbourn-Ling
+2067	10285	Cohen-Colbourn-Ling
+2196	10291	Cohen-Colbourn-Ling
+2379	10297	Cohen-Colbourn-Ling
+2380	10330	Cohen-Colbourn-Ling fuse
+2534	10420	Cohen-Colbourn-Ling
+2562	10433	Cohen-Colbourn-Ling
+2745	11931	Cohen-Colbourn-Ling
+3240	12491	Path-Restricted SCPHF RE (CLS) fuse
+3853	12647	Path-Restricted SCPHF RE (CLS) fuse
+4526	12803	Path-Restricted SCPHF RE (CLS) fuse
+5154	12959	Path-Restricted SCPHF RE (CLS) fuse
+7823	13115	SCPHF Conditional Expectation (CLS) fuse
+8127	14519	Path-Restricted SCPHF RE (CLS) fuse
+10000	14675	Path-Restricted SCPHF RE (CLS) fuse

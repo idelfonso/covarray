@@ -1,0 +1,30 @@
+# Covering array sizes, t=3, v=17
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/3-17-ca.html (Wayback 20201127133425)
+k	N	source
+18	4913	orthogonal array
+19	6778	orthogonal array fuse fuse postop NCK
+20	6787	orthogonal array fuse fuse postop NCK
+36	9537	Chateauneuf-Kreher doubling
+275	9809	SCPHF LFSR (TJ-IM)
+307	9825	Raaphorst-Moura-Stevens
+345	13695	SCPHF LFSR (TJ-IM) fuse fuse
+381	13713	Raaphorst-Moura-Stevens fuse fuse
+382	18337	Add a factor
+397	18624	perfect hash family2,760,381T363
+577	18785	Path-Restricted SCPHF RE (CLS)
+614	18801	Chateauneuf-Kreher doubling
+781	19057	Path-Restricted SCPHF RE (CLS)
+932	19329	Path-Restricted SCPHF RE (CLS)
+1248	19601	SCPHF Conditional Expectation (CLS)
+1298	23362	Cyclotomy (Colbourn) fuse
+4675	23409	Colbourn-Martirosyan-TVT-Walker
+4676	23424	Cohen-Colbourn-Ling
+5219	23425	Colbourn-Martirosyan-TVT-Walker
+5220	23696	Cohen-Colbourn-Ling
+5526	25392	Cohen-Colbourn-Ling
+5798	27330	Cohen-Colbourn-Ling
+5814	28025	Cohen-Colbourn-Ling
+6120	28034	Cohen-Colbourn-Ling
+6626	28305	Path-Restricted SCPHF RE (CLS)
+7832	28577	Path-Restricted SCPHF RE (CLS)
+10000	28849	Path-Restricted SCPHF RE (CLS)

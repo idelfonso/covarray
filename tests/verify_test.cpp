@@ -1,4 +1,6 @@
+#include "covarray/combinatorics.hpp"
 #include "covarray/covering_array.hpp"
+#include "covarray/detail/verify_kernel.hpp"
 #include "covarray/spec.hpp"
 #include "covarray/verify.hpp"
 
@@ -7,8 +9,12 @@
 #include <algorithm>
 #include <array>
 #include <cstdint>
+#include <format>
+#include <iterator>
 #include <random>
 #include <ranges>
+#include <span>
+#include <utility>
 #include <vector>
 
 namespace covarray {
@@ -237,6 +243,422 @@ TEST(Verify, FastAgreesWithIndexOnRandomInstances) {
             EXPECT_EQ(fast.first_missing->columns, index.missing.front().columns);
             EXPECT_EQ(fast.first_missing->values, index.missing.front().values);
         }
+    }
+}
+
+} // namespace covarray
+
+namespace covarray {
+
+namespace {
+
+// Wider than `make_random_instance` (up to 12 columns, strength up to 4,
+// up to 80 rows), so there are hundreds of t-subsets to split into chunks,
+// and enough rows that many instances are covering or fail only at a late
+// subset -- the cases where the parallel early exit actually has to reason
+// about rank order.
+[[nodiscard]] auto make_wide_random_instance(std::mt19937_64& rng) -> RandomInstance {
+    std::uniform_int_distribution<std::size_t> columns_dist(4, 12);
+    const auto columns = columns_dist(rng);
+    std::uniform_int_distribution<unsigned> strength_dist(2, 4);
+    const auto strength = std::min<unsigned>(strength_dist(rng), static_cast<unsigned>(columns));
+
+    std::uniform_int_distribution<int> level_dist(2, 3);
+    std::vector<std::uint8_t> levels(columns);
+    for (auto& level : levels) {
+        level = static_cast<std::uint8_t>(level_dist(rng));
+    }
+    auto spec = Spec::create(strength, levels);
+
+    std::uniform_int_distribution<std::size_t> rows_dist(1, 80);
+    const auto rows = rows_dist(rng);
+    CoveringArray array(rows, columns);
+    for (std::size_t r = 0; r < rows; ++r) {
+        for (std::size_t c = 0; c < columns; ++c) {
+            std::uniform_int_distribution<unsigned> value_dist(0, levels[c] - 1U);
+            array[r, c] = static_cast<std::uint8_t>(value_dist(rng));
+        }
+    }
+    return RandomInstance{.array = std::move(array), .spec = std::move(*spec)};
+}
+
+// The full factorial 2^k (every binary row), minus every row matching
+// `values` on `columns` for each `{columns, values}` hole. For strength
+// t == holes' size, each hole makes exactly its own t-subset miss exactly
+// its own tuple: any other t-subset has a column outside the hole, which
+// can take the value the hole's rows lacked.
+[[nodiscard]] auto make_binary_factorial_with_holes(
+    std::size_t k,
+    const std::vector<std::pair<std::vector<std::size_t>, std::vector<std::uint8_t>>>& holes
+) -> CoveringArray {
+    std::vector<std::vector<std::uint8_t>> rows;
+    for (std::uint64_t bits = 0; bits < (std::uint64_t{1} << k); ++bits) {
+        std::vector<std::uint8_t> row(k);
+        for (std::size_t c = 0; c < k; ++c) {
+            row[c] = static_cast<std::uint8_t>((bits >> (k - 1 - c)) & 1U);
+        }
+        const bool in_a_hole = std::ranges::any_of(holes, [&](const auto& hole) {
+            const auto& [columns, values] = hole;
+            for (std::size_t i = 0; i < columns.size(); ++i) {
+                if (row[columns[i]] != values[i]) {
+                    return false;
+                }
+            }
+            return true;
+        });
+        if (!in_a_hole) {
+            rows.push_back(std::move(row));
+        }
+    }
+    CoveringArray array(rows.size(), k);
+    for (std::size_t r = 0; r < rows.size(); ++r) {
+        for (std::size_t c = 0; c < k; ++c) {
+            array[r, c] = rows[r][c];
+        }
+    }
+    return array;
+}
+
+constexpr std::array<unsigned, 7> parallel_thread_counts{0, 1, 2, 3, 4, 8, 64};
+
+// `verify_fast_parallel`'s contract on a non-covering array: the reported
+// tuple is genuinely missing (checked against `verify_reference`, which
+// shares no code with the fast kernel), and it is the lowest-index missing
+// tuple of its combination (checked with `verify_combination`).
+void expect_genuine_failure(
+    const CoveringArray& array, const Spec& spec, const FastVerificationResult& result,
+    const VerificationResult& reference
+) {
+    ASSERT_FALSE(result.is_covering());
+    const auto& reported = *result.first_missing;
+    EXPECT_TRUE(contains_missing_tuple(reference.missing, reported.columns, reported.values));
+
+    const auto combination = verify_combination(array, spec, reported.columns);
+    ASSERT_TRUE(combination.has_value());
+    ASSERT_FALSE(combination->missing.empty());
+    EXPECT_EQ(combination->missing.front().values, reported.values);
+}
+
+void expect_fast_parallel_is_correct(const CoveringArray& array, const Spec& spec) {
+    const auto reference = verify_reference(array, spec);
+    for (const auto threads : parallel_thread_counts) {
+        SCOPED_TRACE(std::format("threads={}", threads));
+        const auto result = verify_fast_parallel(array, spec, threads);
+        ASSERT_EQ(result.is_covering(), reference.missing.empty());
+        if (!result.is_covering()) {
+            expect_genuine_failure(array, spec, result, reference);
+        }
+    }
+}
+
+} // namespace
+
+TEST(VerifyParallel, FastIsCorrectOnRandomInstances) {
+    std::mt19937_64 rng(20261222);
+    int covering = 0;
+    for (int iteration = 0; iteration < 300; ++iteration) {
+        SCOPED_TRACE(std::format("iteration={}", iteration));
+        auto instance = make_wide_random_instance(rng);
+        covering += verify_fast(instance.array, instance.spec).is_covering() ? 1 : 0;
+        expect_fast_parallel_is_correct(instance.array, instance.spec);
+    }
+    // Not a correctness check: guards against the generator drifting into
+    // producing only one kind of instance, which would hollow out the test.
+    EXPECT_GT(covering, 10);
+    EXPECT_LT(covering, 290);
+}
+
+TEST(VerifyParallel, IndexMatchesSequentialOnRandomInstances) {
+    std::mt19937_64 rng(12222026);
+    for (int iteration = 0; iteration < 300; ++iteration) {
+        auto instance = make_wide_random_instance(rng);
+        const auto sequential = verify_index(instance.array, instance.spec);
+        for (const auto threads : parallel_thread_counts) {
+            SCOPED_TRACE(std::format("iteration={} threads={}", iteration, threads));
+            expect_same_result(
+                sequential, verify_index_parallel(instance.array, instance.spec, threads)
+            );
+        }
+    }
+}
+
+TEST(VerifyParallel, FastReportsTheOnlyFailingSubsetWhenItIsLastInRankOrder) {
+    // k=10, t=3: 120 subsets, the hole in {7,8,9}, the last one. With a
+    // single failing subset the answer is fully determined.
+    const auto array = make_binary_factorial_with_holes(10, {{{7, 8, 9}, {1, 0, 1}}});
+    const auto spec = Spec::create(3, std::vector<std::uint8_t>(10, 2));
+    ASSERT_TRUE(spec.has_value());
+    for (const auto threads : parallel_thread_counts) {
+        SCOPED_TRACE(std::format("threads={}", threads));
+        const auto result = verify_fast_parallel(array, *spec, threads);
+        ASSERT_FALSE(result.is_covering());
+        EXPECT_EQ(result.first_missing->columns, (std::vector<std::size_t>{7, 8, 9}));
+        EXPECT_EQ(result.first_missing->values, (std::vector<std::uint8_t>{1, 0, 1}));
+    }
+}
+
+TEST(VerifyParallel, FastReportsOneOfSeveralFailingSubsetsWithItsOwnMissingTuple) {
+    // Holes at the first, a middle and the last subset: any of the three
+    // may be reported, but always with that hole's own missing tuple.
+    const std::vector<std::pair<std::vector<std::size_t>, std::vector<std::uint8_t>>> holes{
+        {{0, 1, 2}, {1, 1, 0}}, {{2, 5, 8}, {1, 1, 1}}, {{7, 8, 9}, {0, 0, 0}}
+    };
+    const auto array = make_binary_factorial_with_holes(10, holes);
+    const auto spec = Spec::create(3, std::vector<std::uint8_t>(10, 2));
+    ASSERT_TRUE(spec.has_value());
+    for (int repeat = 0; repeat < 20; ++repeat) {
+        for (const auto threads : parallel_thread_counts) {
+            SCOPED_TRACE(std::format("repeat={} threads={}", repeat, threads));
+            const auto result = verify_fast_parallel(array, *spec, threads);
+            ASSERT_FALSE(result.is_covering());
+            EXPECT_TRUE(std::ranges::any_of(holes, [&](const auto& hole) {
+                return hole.first == result.first_missing->columns &&
+                       hole.second == result.first_missing->values;
+            }));
+        }
+    }
+    // And the full enumeration finds exactly the three holes, in rank order.
+    const auto index = verify_index_parallel(array, *spec, 4);
+    ASSERT_EQ(index.missing.size(), 3U);
+    for (std::size_t i = 0; i < holes.size(); ++i) {
+        EXPECT_EQ(index.missing[i].columns, holes[i].first);
+        EXPECT_EQ(index.missing[i].values, holes[i].second);
+    }
+}
+
+TEST(VerifyParallel, FastFindsFullCoverage) {
+    const auto array = make_binary_factorial_with_holes(10, {});
+    const auto spec = Spec::create(4, std::vector<std::uint8_t>(10, 2));
+    ASSERT_TRUE(spec.has_value());
+    for (const auto threads : parallel_thread_counts) {
+        SCOPED_TRACE(std::format("threads={}", threads));
+        EXPECT_TRUE(verify_fast_parallel(array, *spec, threads).is_covering());
+        const auto index = verify_index_parallel(array, *spec, threads);
+        EXPECT_TRUE(index.missing.empty());
+        EXPECT_EQ(index.total_tuples, 210U * 16U); // C(10,4) * 2^4
+    }
+}
+
+TEST(VerifyParallel, HandlesAWildcardColumnLikeTheSequentialVerifiers) {
+    auto spec = Spec::create(2, {2, 2, 2});
+    ASSERT_TRUE(spec.has_value());
+    const auto array = make_array_with_a_wildcard_column();
+    expect_fast_parallel_is_correct(array, *spec);
+    for (const auto threads : parallel_thread_counts) {
+        SCOPED_TRACE(std::format("threads={}", threads));
+        expect_same_result(
+            verify_index(array, *spec), verify_index_parallel(array, *spec, threads)
+        );
+    }
+}
+
+namespace {
+
+// Like `make_wide_random_instance`, but with up to 300 rows (so row
+// bitsets span several 64-bit words and more than one `intersects`
+// block), levels up to 4, ~5% wildcard cells, and sometimes no rows at
+// all: the inputs where the bitset kernel's padding, prefix caching and
+// wildcard handling could go wrong.
+[[nodiscard]] auto make_kernel_test_instance(std::mt19937_64& rng) -> RandomInstance {
+    std::uniform_int_distribution<std::size_t> columns_dist(3, 9);
+    const auto columns = columns_dist(rng);
+    std::uniform_int_distribution<unsigned> strength_dist(2, 4);
+    const auto strength = std::min<unsigned>(strength_dist(rng), static_cast<unsigned>(columns));
+
+    std::uniform_int_distribution<int> level_dist(2, 4);
+    std::vector<std::uint8_t> levels(columns);
+    for (auto& level : levels) {
+        level = static_cast<std::uint8_t>(level_dist(rng));
+    }
+    auto spec = Spec::create(strength, levels);
+
+    std::uniform_int_distribution<std::size_t> rows_dist(0, 300);
+    const auto rows = rows_dist(rng);
+    std::uniform_int_distribution<int> wildcard_dist(0, 19);
+    CoveringArray array(rows, columns);
+    for (std::size_t r = 0; r < rows; ++r) {
+        for (std::size_t c = 0; c < columns; ++c) {
+            std::uniform_int_distribution<unsigned> value_dist(0, levels[c] - 1U);
+            array[r, c] =
+                wildcard_dist(rng) == 0 ? levels[c] : static_cast<std::uint8_t>(value_dist(rng));
+        }
+    }
+    return RandomInstance{.array = std::move(array), .spec = std::move(*spec)};
+}
+
+constexpr std::array<detail::SubsetKernel, 4> kernels{
+    detail::SubsetKernel::automatic, detail::SubsetKernel::rows, detail::SubsetKernel::bitsets,
+    detail::SubsetKernel::bitsets_scalar
+};
+
+constexpr std::array<unsigned, 3> kernel_thread_counts{1, 0, 4};
+
+} // namespace
+
+TEST(VerifyKernel, IndexMatchesTheReferenceForEveryKernelAndThreadCount) {
+    std::mt19937_64 rng(20261223);
+    for (int iteration = 0; iteration < 200; ++iteration) {
+        SCOPED_TRACE(std::format("iteration={}", iteration));
+        const auto instance = make_kernel_test_instance(rng);
+        const auto reference = verify_reference(instance.array, instance.spec);
+        for (const auto kernel : kernels) {
+            for (const auto threads : kernel_thread_counts) {
+                SCOPED_TRACE(
+                    std::format("kernel={} threads={}", static_cast<int>(kernel), threads)
+                );
+                expect_same_result(
+                    reference,
+                    detail::verify_index_with(instance.array, instance.spec, threads, kernel)
+                );
+            }
+        }
+    }
+}
+
+TEST(VerifyKernel, SequentialFastReportsTheSameTupleWithEveryKernel) {
+    std::mt19937_64 rng(20261224);
+    for (int iteration = 0; iteration < 200; ++iteration) {
+        SCOPED_TRACE(std::format("iteration={}", iteration));
+        const auto instance = make_kernel_test_instance(rng);
+        const auto rows =
+            detail::verify_fast_with(instance.array, instance.spec, 1, detail::SubsetKernel::rows);
+        for (const auto kernel : kernels) {
+            SCOPED_TRACE(std::format("kernel={}", static_cast<int>(kernel)));
+            const auto result = detail::verify_fast_with(instance.array, instance.spec, 1, kernel);
+            ASSERT_EQ(result.is_covering(), rows.is_covering());
+            if (!rows.is_covering()) {
+                EXPECT_EQ(result.first_missing->columns, rows.first_missing->columns);
+                EXPECT_EQ(result.first_missing->values, rows.first_missing->values);
+            }
+        }
+    }
+}
+
+TEST(VerifyKernel, ParallelFastReportsAGenuineFailureWithEveryKernel) {
+    std::mt19937_64 rng(20261225);
+    for (int iteration = 0; iteration < 200; ++iteration) {
+        SCOPED_TRACE(std::format("iteration={}", iteration));
+        const auto instance = make_kernel_test_instance(rng);
+        const auto reference = verify_reference(instance.array, instance.spec);
+        for (const auto kernel : kernels) {
+            for (const auto threads : kernel_thread_counts) {
+                SCOPED_TRACE(
+                    std::format("kernel={} threads={}", static_cast<int>(kernel), threads)
+                );
+                const auto result =
+                    detail::verify_fast_with(instance.array, instance.spec, threads, kernel);
+                ASSERT_EQ(result.is_covering(), reference.missing.empty());
+                if (!result.is_covering()) {
+                    expect_genuine_failure(instance.array, instance.spec, result, reference);
+                }
+            }
+        }
+    }
+}
+
+TEST(VerifyKernel, BitsetsFindTheOnlyHoleOfAWideBinaryArray) {
+    // 2^10 = 1024 rows: 16 words per row bitset, 4 blocks.
+    const auto array = make_binary_factorial_with_holes(10, {{{2, 5, 9}, {0, 1, 1}}});
+    auto spec = Spec::create(3, std::vector<std::uint8_t>(10, 2));
+    ASSERT_TRUE(spec.has_value());
+    for (const auto threads : kernel_thread_counts) {
+        SCOPED_TRACE(std::format("threads={}", threads));
+        const auto fast =
+            detail::verify_fast_with(array, *spec, threads, detail::SubsetKernel::bitsets);
+        ASSERT_FALSE(fast.is_covering());
+        EXPECT_EQ(fast.first_missing->columns, (std::vector<std::size_t>{2, 5, 9}));
+        EXPECT_EQ(fast.first_missing->values, (std::vector<std::uint8_t>{0, 1, 1}));
+
+        const auto index =
+            detail::verify_index_with(array, *spec, threads, detail::SubsetKernel::bitsets);
+        ASSERT_EQ(index.missing.size(), 1U);
+        EXPECT_EQ(index.missing.front().columns, (std::vector<std::size_t>{2, 5, 9}));
+        EXPECT_EQ(index.missing.front().values, (std::vector<std::uint8_t>{0, 1, 1}));
+    }
+}
+
+TEST(VerifyCombination, ListsEveryMissingTupleOfOneCombination) {
+    auto spec = Spec::create(2, {2, 2, 2});
+    ASSERT_TRUE(spec.has_value());
+    // Rows (0,0,0), (0,1,1), (1,0,1): columns {0,1} miss only (1,1).
+    const auto result =
+        verify_combination(make_truncated_array(), *spec, std::vector<std::size_t>{0, 1});
+    ASSERT_TRUE(result.has_value());
+    EXPECT_EQ(result->total_tuples, 4U);
+    ASSERT_EQ(result->missing.size(), 1U);
+    EXPECT_EQ(result->missing[0].columns, (std::vector<std::size_t>{0, 1}));
+    EXPECT_EQ(result->missing[0].values, (std::vector<std::uint8_t>{1, 1}));
+}
+
+TEST(VerifyCombination, FindsNothingMissingOnACoveredCombination) {
+    auto spec = Spec::create(2, {2, 2, 2});
+    ASSERT_TRUE(spec.has_value());
+    const auto result =
+        verify_combination(make_fully_covered_array(), *spec, std::vector<std::size_t>{1, 2});
+    ASSERT_TRUE(result.has_value());
+    EXPECT_EQ(result->total_tuples, 4U);
+    EXPECT_TRUE(result->missing.empty());
+}
+
+TEST(VerifyCombination, ExcludesWildcardCellsFromCoverage) {
+    auto spec = Spec::create(2, {2, 2, 2});
+    ASSERT_TRUE(spec.has_value());
+    const auto array = make_array_with_a_wildcard_column();
+    const auto with_wildcard = verify_combination(array, *spec, std::vector<std::size_t>{0, 2});
+    ASSERT_TRUE(with_wildcard.has_value());
+    EXPECT_EQ(with_wildcard->missing.size(), 4U); // column 2 is a wildcard in every row
+    const auto without = verify_combination(array, *spec, std::vector<std::size_t>{0, 1});
+    ASSERT_TRUE(without.has_value());
+    EXPECT_TRUE(without->missing.empty());
+}
+
+TEST(VerifyCombination, AcceptsSizesOtherThanTheSpecsStrength) {
+    auto spec = Spec::create(2, {2, 2, 2});
+    ASSERT_TRUE(spec.has_value());
+    const auto array = make_fully_covered_array();
+    const auto single = verify_combination(array, *spec, std::vector<std::size_t>{2});
+    ASSERT_TRUE(single.has_value());
+    EXPECT_EQ(single->total_tuples, 2U);
+    const auto all = verify_combination(array, *spec, std::vector<std::size_t>{0, 1, 2});
+    ASSERT_TRUE(all.has_value());
+    EXPECT_EQ(all->total_tuples, 8U);
+    EXPECT_EQ(all->missing.size(), 4U); // 4 rows can cover at most 4 of 8 triples
+}
+
+TEST(VerifyCombination, RejectsAnInvalidCombination) {
+    auto spec = Spec::create(2, {2, 2, 2});
+    ASSERT_TRUE(spec.has_value());
+    const auto array = make_fully_covered_array();
+    const std::vector<std::vector<std::size_t>> invalid{
+        {},     // empty
+        {0, 3}, // out of range
+        {1, 0}, // not increasing
+        {1, 1}, // duplicate
+    };
+    for (const auto& columns : invalid) {
+        const auto result = verify_combination(array, *spec, columns);
+        ASSERT_FALSE(result.has_value()) << std::format("{}", columns);
+        EXPECT_EQ(result.error().code, ErrorCode::invalid_combination);
+        EXPECT_FALSE(result.error().message.empty());
+    }
+}
+
+TEST(VerifyCombination, AgreesWithIndexOnEveryCombinationOfRandomInstances) {
+    std::mt19937_64 rng(31415926);
+    for (int iteration = 0; iteration < 200; ++iteration) {
+        auto instance = make_random_instance(rng);
+        const auto index = verify_index(instance.array, instance.spec);
+        VerificationResult combined{.total_tuples = 0, .missing = {}};
+        for_each_combination(
+            instance.array.columns(), instance.spec.strength(),
+            [&](std::span<const std::size_t> columns) {
+                auto result = verify_combination(instance.array, instance.spec, columns);
+                ASSERT_TRUE(result.has_value());
+                combined.total_tuples += result->total_tuples;
+                std::ranges::move(result->missing, std::back_inserter(combined.missing));
+            }
+        );
+        expect_same_result(index, combined);
     }
 }
 

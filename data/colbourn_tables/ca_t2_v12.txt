@@ -1,0 +1,151 @@
+# Covering array sizes, t=2, v=12
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/2-12-ca.html (Wayback 20201127133425)
+k	N	source
+7	144	orthogonal array
+9	159	Add Factor SO (AG-TJ-IM)
+10	160	Add Factor SO (AG-TJ-IM)
+11	162	Add Factor SO (AG-TJ-IM)
+13	164	Add Factor SO (AG-TJ-IM)
+14	165	simulated annealing (CKRS)
+15	168	projection (C)
+17	188	Fix 1 symbols (LCDST)
+18	199	Fix 1 symbols (Meagher-Stevens)
+19	210	Fix 1 symbols (Meagher-Stevens)
+20	221	Fix 1 symbols (Colbourn)
+22	227	Fix 2 symbols (LCDST) postop NCK
+24	232	Fix 3 symbols (LCDST) postop TJ-SA
+25	242	Fix 3 symbols (LCDST)
+27	245	Fix 4 symbols (LCDST)
+28	254	Fix 4 symbols (LCDST)
+29	262	Fix 4 symbols (LCDST)
+32	269	Fix 5 symbols (LCDST)
+49	276	Direct product
+91	288	simulated annealing (Torres-Jimenez)
+95	289	simulated annealing (Torres-Jimenez)
+98	290	Direct product generalized
+102	291	simulated annealing (Torres-Jimenez)
+103	292	simulated annealing (Torres-Jimenez)
+104	294	simulated annealing (Torres-Jimenez)
+105	296	simulated annealing (Torres-Jimenez)
+126	303	Direct product generalized
+140	304	Direct product generalized
+154	306	Direct product generalized
+155	307	Direct product generalized
+169	308	Direct product generalized
+183	309	Direct product generalized
+196	310	Direct product
+197	311	Direct product generalized
+211	312	Direct product generalized
+224	320	simulated annealing (Torres-Jimenez)
+225	323	Direct product postop TJ-SA
+226	324	Direct product generalized
+227	331	Direct product generalized
+229	332	Direct product generalized
+237	341	PCAxPCA
+238	342	PCAxPCA
+241	343	Direct product generalized
+255	344	Direct product
+270	354	PCAxPCA postop TJ-SA
+288	364	PCAxPCA
+294	372	Direct product
+295	373	Direct product generalized
+305	375	PCAx2PCA
+308	381	Direct product
+330	383	Direct product
+336	386	Direct product
+360	388	Direct product
+375	398	Direct product
+378	399	Direct product
+405	401	Direct product
+420	410	Direct product
+429	411	Direct product generalized
+431	416	Direct product generalized
+435	418	Direct product
+658	420	Direct product
+665	421	Direct product
+679	422	Direct product
+714	423	Direct product
+721	424	Direct product
+728	426	Direct product
+735	428	Direct product
+1260	432	Direct product
+1365	434	Direct product generalized
+1429	438	Direct product generalized
+1442	439	Direct product
+1443	440	Direct product generalized
+1457	441	Direct product generalized
+1470	443	Direct product
+1501	444	Direct product generalized
+1755	447	Direct product generalized
+1950	448	Direct product generalized
+2145	450	Direct product generalized
+2171	451	Direct product generalized
+2366	452	Direct product generalized
+2561	453	Direct product generalized
+2730	454	Direct product
+2756	455	Direct product generalized
+2954	456	Direct product
+2955	465	Direct product generalized
+3021	466	Direct product generalized
+3175	467	Direct product generalized
+3209	468	Direct product generalized
+3223	475	Direct product generalized
+3360	476	Direct product
+3397	479	Direct product generalized
+3409	480	Direct product generalized
+3410	486	Direct product generalized
+3452	487	Direct product generalized
+3587	488	Direct product
+3793	496	PCAxPCA
+3841	499	Direct product generalized
+3885	500	Direct product generalized
+3893	504	Direct product generalized
+3895	505	Direct product generalized
+4017	507	PCAx2PCA
+4066	510	Direct product generalized
+4110	511	Direct product generalized
+4115	513	Direct product generalized
+4116	514	Direct product generalized
+4140	515	Direct product generalized
+4156	516	Direct product generalized
+4160	517	Direct product generalized
+4241	518	PCAx2PCA
+4335	520	PCAxPCA
+4380	522	Direct product generalized
+4390	525	Direct product generalized
+4392	526	Direct product generalized
+4642	527	PCAxPCA
+4680	529	Direct product generalized
+4689	531	Direct product generalized
+5064	532	PCAxPCA
+5085	539	Direct product generalized
+5286	541	PCAxPCA
+5403	543	Direct product generalized
+5490	544	Direct product generalized
+5697	545	PCAxPCA
+5783	552	Direct product generalized
+5928	553	PCAxPCA
+5993	554	Direct product generalized
+6005	555	Direct product generalized
+6075	556	Direct product generalized
+6372	557	Direct product generalized
+6400	558	Direct product generalized
+6407	559	Direct product generalized
+6414	561	Direct product generalized
+6451	562	Direct product generalized
+9165	564	Direct product generalized
+9217	566	Direct product generalized
+9555	567	Direct product generalized
+9690	568	Direct product
+9894	569	Direct product
+10404	570	Direct product
+10506	571	Direct product
+10609	572	Direct product
+10712	574	Direct product
+17556	576	Direct product
+17680	578	Direct product generalized
+18525	579	Direct product generalized
+18577	580	Direct product generalized
+19045	581	Direct product generalized
+19916	582	Direct product generalized
+20000	583	Direct product generalized

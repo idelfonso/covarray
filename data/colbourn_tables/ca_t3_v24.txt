@@ -1,0 +1,47 @@
+# Covering array sizes, t=3, v=24
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/3-24-ca.html (Wayback 20201127133425)
+k	N	source
+6	13824	orthogonal array (Ji-Yin)
+11	15180	ordered design (CCL)
+13	15598	orthogonal array fuse postop NCK
+14	15599	orthogonal array fuse postop NCK
+15	15600	orthogonal array fuse postop NCK
+26	15623	orthogonal array fuse
+27	19631	orthogonal array fuse fuse fuse postop NCK
+28	19633	orthogonal array fuse fuse fuse postop NCK
+29	24122	orthogonal array fuse fuse fuse fuse fuse postop NCK
+30	24127	orthogonal array fuse fuse fuse fuse fuse postop NCK
+31	29131	orthogonal array fuse fuse fuse fuse fuse fuse fuse postop NCK
+32	29209	orthogonal array fuse fuse fuse fuse fuse fuse fuse postop NCK
+40	29883	Chateauneuf-Kreher doubling
+44	29906	Chateauneuf-Kreher doubling
+52	29929	Chateauneuf-Kreher doubling
+603	31223	SCPHF LFSR (TJ-IM) fuse
+651	31247	Raaphorst-Moura-Stevens fuse
+705	39333	SCPHF LFSR (TJ-IM) fuse fuse fuse
+757	39359	Raaphorst-Moura-Stevens fuse fuse fuse
+815	48739	SCPHF LFSR (TJ-IM) fuse fuse fuse fuse fuse
+871	48767	Raaphorst-Moura-Stevens fuse fuse fuse fuse fuse
+894	58731	Chateauneuf-Kreher doubling
+1150	58754	Chateauneuf-Kreher doubling
+1206	58777	Chateauneuf-Kreher doubling
+1302	58801	Chateauneuf-Kreher doubling
+1561	61223	Path-Restricted SCPHF RE (CLS) fuse
+1844	61823	Path-Restricted SCPHF RE (CLS) fuse
+2724	62423	SCPHF Conditional Expectation (CLS) fuse
+3384	72024	Cohen-Colbourn-Ling
+3618	72047	Cohen-Colbourn-Ling
+3858	72071	Cohen-Colbourn-Ling
+3906	72094	Cohen-Colbourn-Ling
+4515	73380	Cohen-Colbourn-Ling
+4827	73403	Cohen-Colbourn-Ling
+5147	73427	Cohen-Colbourn-Ling
+5211	73450	Cohen-Colbourn-Ling
+5427	74451	Cohen-Colbourn-Ling
+5859	74475	Cohen-Colbourn-Ling
+6633	75201	Cohen-Colbourn-Ling
+7150	75225	Cohen-Colbourn-Ling
+7839	75619	Cohen-Colbourn-Ling
+8442	75620	Cohen-Colbourn-Ling
+9045	75621	Cohen-Colbourn-Ling
+10000	75623	Colbourn-Martirosyan-TVT-Walker

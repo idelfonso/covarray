@@ -1,0 +1,141 @@
+# Covering array sizes, t=5, v=14
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/5-14-ca.html (Wayback 20201127133425)
+k	N	source
+6	537824	Derive from strength 6
+7	621306	Augment OA
+8	666168	Augment OA
+9	712680	Augment OA
+10	760428	Augment OA
+11	808930	Augment OA
+12	857559	Augment OA
+13	905650	Augment OA
+14	952188	Augment OA
+17	1048572	orthogonal array fuse fuse
+18	1419851	orthogonal array fuse fuse fuse
+20	2093052	3-Restricted SCPHF RE (CL) fuse fuse
+21	2839707	CPHF Random Extension (CLS) fuse fuse fuse
+22	2933390	Martirosyan-TVT
+23	3070224	Martirosyan-TVT variant
+33	3080172	4-Restricted SCPHF RE (CL) fuse fuse
+36	3141612	3-Restricted SCPHF RE (CL) fuse fuse
+38	3145452	2-Restricted SCPHF RE (CL) fuse fuse
+53	4063212	4,4-Restricted SCPHF RE (CL) fuse fuse
+56	4128732	4-Restricted SCPHF RE (CL) fuse fuse
+62	4186092	3,3-Restricted SCPHF RE (CL) fuse fuse
+64	4190172	3-Restricted SCPHF RE (CL) fuse fuse
+66	4194252	SCPHF Random Extension (CLS) fuse fuse
+92	5111772	4,4-Restricted SCPHF RE (CL) fuse fuse
+103	5177292	4-Restricted SCPHF RE (CL) fuse fuse
+111	5238732	3-Restricted SCPHF RE (CL) fuse fuse
+119	5242572	2-Restricted SCPHF RE (CL) fuse fuse
+146	6094812	4,4,4-Restricted SCPHF RE (CL) fuse fuse
+165	6160332	4,4-Restricted SCPHF RE (CL) fuse fuse
+185	6225852	4-Restricted SCPHF RE (CL) fuse fuse
+197	6287292	3-Restricted SCPHF RE (CL) fuse fuse
+206	6291132	2-Restricted SCPHF RE (CL) fuse fuse
+207	6291372	SCPHF Random Extension (CLS) fuse fuse
+210	6291447	CPHF Random Extension (CLS) fuse fuse
+248	7143372	4,4,4-Restricted SCPHF RE (CL) fuse fuse
+284	7208892	4,4-Restricted SCPHF RE (CL) fuse fuse
+336	7274412	4-Restricted SCPHF RE (CL) fuse fuse
+360	7335852	3-Restricted SCPHF RE (CL) fuse fuse
+376	7339692	2-Restricted SCPHF RE (CL) fuse fuse
+379	7339932	SCPHF Random Extension (CLS) fuse fuse
+454	8191932	4,4,4-Restricted SCPHF RE (CL) fuse fuse
+515	8257452	4,4-Restricted SCPHF RE (CL) fuse fuse
+582	8322972	4-Restricted SCPHF RE (CL) fuse fuse
+641	8384412	3-Restricted SCPHF RE (CL) fuse fuse
+650	8388252	2-Restricted SCPHF RE (CL) fuse fuse
+656	8388492	SCPHF Random Extension (CLS) fuse fuse
+766	9240492	4,4,4-Restricted SCPHF RE (CL) fuse fuse
+767	11492924	Add 1 factors
+768	13024272	Add 2 factors
+769	14223190	Add 3 factors
+770	14234561	Add 4 factors
+771	14365810	Add 5 factors
+782	16361772	Add 16 factors
+783	17822636	Add 17 factors
+838	19801809	3-Restricted SCPHF RE (CL) fuse fuse fuse fuse fuse
+851	19808307	2-Restricted SCPHF RE (CL) fuse fuse fuse fuse fuse
+852	22060739	Add 1 factors
+853	23592087	Add 2 factors
+854	24791005	Add 3 factors
+855	24802376	Add 4 factors
+856	24933625	Add 5 factors
+871	24968913	perfect hash family3,871,582
+901	25091793	perfect hash family3,960,641T59
+905	25099473	perfect hash family3,972,649T67
+908	25099953	perfect hash family3,981,655T73
+960	25153233	perfect hash family3,960,641
+964	25160913	perfect hash family3,972,649T8
+967	25161393	perfect hash family3,981,655T14
+973	25164753	perfect hash family3,973,650
+976	25165233	perfect hash family3,981,655T5
+982	25165473	perfect hash family3,982,656
+1022	26865393	perfect hash family3,1146,765T124
+1031	26869233	perfect hash family3,1146,765T115
+1037	26869473	perfect hash family3,1146,765T109
+1038	27238232	Martirosyan-TVT
+1055	27288152	Martirosyan-TVT variant
+1123	27312904	Martirosyan-TVT variant
+1125	27337656	Martirosyan-TVT variant
+1141	27411912	Martirosyan-TVT variant
+1157	27535672	Martirosyan-TVT variant
+1163	27609928	Martirosyan-TVT variant
+1164	27634680	Martirosyan-TVT
+1189	27696120	Martirosyan-TVT variant
+1235	27720872	Martirosyan-TVT variant
+1255	27770376	Martirosyan-TVT variant
+1268	27943640	Martirosyan-TVT
+1272	27946760	Martirosyan-TVT
+1273	27993560	Martirosyan-TVT variant
+1282	28043064	Martirosyan-TVT
+1293	28046904	Martirosyan-TVT variant
+1300	28145912	Martirosyan-TVT
+1312	28146152	Martirosyan-TVT
+1341	28998152	Martirosyan-TVT variant
+1357	29022904	Martirosyan-TVT variant
+1429	29047656	Martirosyan-TVT variant
+1433	29097160	Martirosyan-TVT variant
+1457	29121912	Martirosyan-TVT variant
+1477	29171416	Martirosyan-TVT variant
+1489	29196168	Martirosyan-TVT variant
+1490	29220920	Martirosyan-TVT
+1528	29224040	Martirosyan-TVT
+1532	29227160	Martirosyan-TVT
+1534	31479592	Martirosyan-TVT
+1680	32427644	perfect hash family4,3125,625T289
+1800	32489084	perfect hash family4,3125,625T265
+1880	32492924	perfect hash family4,3125,625T249
+1895	32493164	perfect hash family4,3125,625T246
+2270	33345164	perfect hash family4,3125,625T171
+2575	33410684	perfect hash family4,3125,625T110
+2910	33476204	perfect hash family4,3125,625T43
+3125	33537644	perfect hash family4,3125,625
+3284	36765219	Power N-CT67^2Arc(9)T11
+3632	36822579	Power N-CT67^2Arc(9)T5
+3748	36826659	Power N-CT67^2Arc(9)T3
+3806	36830739	Power N-CT67^2Arc(9)T2
+3922	37748259	Power N-CT67^2Arc(9)
+3981	38665779	Power N-CT67^2Arc(8)
+4041	39583299	Power N-CT67^2Arc(7)
+4102	40500819	Power N-CT67^2Arc(6)
+4164	41418339	Power N-CT67^2Arc(5)
+4227	42335859	Power N-CT67^2Arc(4)
+4291	43253379	Power N-CT67^2Arc(3)
+4356	44170899	Power N-CT67^2T1T1
+4717	44957379	Power N-CT89^2T36
+4984	45022899	Power N-CT89^2T33
+5518	45080259	Power N-CT89^2T27
+5696	45084339	Power N-CT89^2T25
+5874	45088419	Power N-CT89^2T23
+5888	45542979	Power N-CT97^2T33T5
+6072	45547059	Power N-CT97^2T31T5
+6386	45604419	perfect hash family9,10609,103T41
+6592	45608499	perfect hash family9,10609,103T39
+6798	45612579	perfect hash family9,10609,103T37
+7924	46005939	Power N-CT89^2+3
+8029	46399059	Power N-CT97^2Trin5,5,5
+8464	46464579	Power N-CT97^2T5T5
+9476	46530099	perfect hash family9,10609,103T11
+10000	46595619	Power N-CT101^2

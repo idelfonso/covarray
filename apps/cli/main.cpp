@@ -49,7 +49,8 @@ namespace {
                                            parsed.file,
                                            covarray::cli::VerifyOptions{
                                                .strength = parsed.strength,
-                                               .fast = parsed.fast,
+                                               .method = parsed.method,
+                                               .threads = parsed.threads.value_or(0),
                                                .missing_tuples_path = parsed.missing_tuples_path,
                                            }
                                        )

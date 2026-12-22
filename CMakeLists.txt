@@ -39,6 +39,7 @@ target_compile_options(
 )
 
 find_package(nlohmann_json CONFIG REQUIRED)
+find_package(Threads REQUIRED)
 
 add_library(
     covarray
@@ -51,19 +52,34 @@ add_library(
     src/binary_format.cpp
     src/verify.cpp
     src/verify_report.cpp
+    src/thread_pool.cpp
 )
 add_library(covarray::covarray ALIAS covarray)
+
+# The version header is generated from `project(VERSION ...)` above, so
+# the version is written down in exactly one place. It goes into the build
+# tree, never the source tree, under the same `covarray/` prefix as the
+# hand-written headers.
+configure_file(
+    cmake/version.hpp.in
+    ${PROJECT_BINARY_DIR}/include/covarray/version.hpp
+    @ONLY
+)
 
 target_include_directories(
     covarray
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
+        $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/include>
 )
 target_compile_features(covarray PUBLIC cxx_std_23)
 # nlohmann_json is an implementation detail of json_format.cpp, never
 # named in a public header, so it stays PRIVATE: consumers of
 # covarray::covarray don't need it on their own include path.
 target_link_libraries(covarray PRIVATE covarray_warnings nlohmann_json::nlohmann_json)
+# PUBLIC: thread_pool.hpp exposes std::jthread, so consumers need the
+# platform's thread library at link time too.
+target_link_libraries(covarray PUBLIC Threads::Threads)
 
 option(COVARRAY_BUILD_TESTS "Build tests" ${PROJECT_IS_TOP_LEVEL})
 if(COVARRAY_BUILD_TESTS)
@@ -74,6 +90,14 @@ endif()
 option(COVARRAY_BUILD_CLI "Build the covarray command-line tool" ${PROJECT_IS_TOP_LEVEL})
 if(COVARRAY_BUILD_CLI)
     add_subdirectory(apps/cli)
+endif()
+
+# Off by default so ordinary builds never need Google Benchmark: the
+# `bench` preset turns it on together with vcpkg's `bench` manifest
+# feature, which is what installs the library.
+option(COVARRAY_BUILD_BENCHMARKS "Build the Google Benchmark suite" OFF)
+if(COVARRAY_BUILD_BENCHMARKS)
+    add_subdirectory(bench)
 endif()
 
 # Off by default: a libFuzzer harness needs Clang and -fsanitize=fuzzer,

@@ -1,0 +1,162 @@
+# Covering array sizes, t=2, v=23
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/2-23-ca.html (Wayback 20201127133425)
+k	N	source
+24	529	orthogonal array
+26	616	projection (C) postop NCK
+27	619	projection (C) postop NCK
+28	622	projection (C) postop TJ-SA
+29	706	projection (C) postop NCK
+30	708	projection (C) postop NCK
+31	712	projection (C) postop NCK
+32	714	projection (C) postop TJ-SA
+34	793	projection (C) postop NCK
+35	796	projection (C) postop NCK
+36	798	projection (C) postop NCK
+37	877	projection (C) postop NCK
+38	878	projection (C) postop NCK
+39	879	projection (C) postop NCK
+40	881	projection (C) postop NCK
+41	921	projection (C) postop NCK
+42	923	projection (C) postop NCK
+58	1019	Fix 7 symbols (LCDST)
+60	1022	simulated annealing (Torres-Jimenez)
+575	1035	PCAx2PCA
+576	1056	Direct product
+598	1080	Direct product
+599	1101	Direct product generalized
+624	1102	Direct product
+644	1124	Direct product
+650	1125	Direct product generalized
+651	1126	Direct product generalized
+672	1128	Direct product
+678	1149	Direct product generalized
+680	1151	Direct product generalized
+684	1168	Direct product generalized
+686	1169	Direct product generalized
+702	1170	Direct product
+703	1172	Direct product generalized
+728	1173	Direct product
+732	1194	Direct product generalized
+734	1196	Direct product generalized
+756	1197	Direct product generalized
+763	1215	Direct product generalized
+784	1217	Direct product
+786	1235	Direct product generalized
+788	1237	Direct product generalized
+790	1241	Direct product generalized
+792	1243	Direct product generalized
+794	1251	Direct product generalized
+797	1252	Direct product generalized
+801	1253	Direct product generalized
+808	1254	Direct product generalized
+810	1255	Direct product generalized
+811	1258	Direct product generalized
+819	1259	Direct product generalized
+825	1260	Direct product generalized
+832	1261	Direct product generalized
+839	1262	Direct product generalized
+840	1263	Direct product generalized
+845	1284	Direct product generalized
+850	1285	Direct product generalized
+856	1286	Direct product generalized
+865	1287	Direct product generalized
+868	1288	Direct product generalized
+875	1308	Direct product generalized
+896	1309	Direct product
+898	1322	Direct product generalized
+900	1324	Direct product generalized
+902	1325	Direct product generalized
+904	1327	Direct product generalized
+914	1344	Direct product generalized
+918	1345	Direct product generalized
+925	1346	Direct product generalized
+926	1347	Direct product generalized
+936	1349	Direct product
+944	1352	Direct product generalized
+952	1353	Direct product generalized
+959	1354	Direct product generalized
+960	1355	Direct product generalized
+972	1373	Direct product generalized
+977	1375	Direct product generalized
+980	1376	Direct product generalized
+989	1379	Direct product generalized
+992	1380	Direct product generalized
+1008	1393	Direct product
+1024	1405	Direct product
+1029	1428	Direct product generalized
+1033	1429	Direct product generalized
+1040	1430	Direct product generalized
+1041	1432	Direct product generalized
+1042	1434	Direct product generalized
+1051	1435	Direct product generalized
+1064	1436	Direct product generalized
+1072	1437	Direct product generalized
+1079	1438	Direct product generalized
+1080	1439	Direct product generalized
+1082	1446	Direct product generalized
+1086	1447	Direct product generalized
+1088	1448	Direct product generalized
+1095	1461	Direct product generalized
+1104	1462	Direct product generalized
+1113	1463	Direct product generalized
+1116	1464	Direct product generalized
+1117	1467	Direct product generalized
+1120	1468	Direct product generalized
+1128	1477	Direct product generalized
+1130	1479	Direct product generalized
+1152	1489	Direct product
+1156	1513	Direct product generalized
+1157	1516	Direct product generalized
+1176	1518	Direct product
+1183	1519	Direct product generalized
+1192	1520	Direct product generalized
+1199	1521	Direct product generalized
+1200	1522	Direct product generalized
+1334	1525	Direct product
+1382	1528	PCAx2PCA
+13777	1541	PCAx2PCA
+13800	1562	Direct product
+13824	1582	Direct product
+14352	1586	Direct product
+14375	1607	Direct product generalized
+14954	1608	PCAx2PCA
+14973	1610	Direct product generalized
+14976	1628	Direct product
+15456	1630	Direct product
+15600	1631	PCAx2PCA
+15663	1632	Direct product generalized
+15732	1633	Direct product generalized
+16100	1634	Direct product
+16128	1635	PCAxPCA
+16193	1653	Direct product generalized
+16247	1654	Direct product generalized
+16371	1655	Direct product generalized
+16394	1657	Direct product generalized
+16438	1658	Direct product generalized
+16744	1675	Direct product
+16928	1676	Direct product generalized
+16956	1677	Direct product generalized
+17050	1678	Direct product generalized
+17446	1679	PCAx2PCA
+17472	1680	Direct product
+17478	1699	Direct product generalized
+17639	1700	Direct product generalized
+17682	1701	Direct product generalized
+17721	1702	Direct product generalized
+18144	1703	PCAx2PCA
+18244	1720	Direct product generalized
+18370	1721	Direct product generalized
+18453	1722	Direct product generalized
+18790	1723	PCAx2PCA
+18816	1724	Direct product
+18936	1725	Direct product generalized
+19040	1726	Direct product generalized
+19152	1727	Direct product generalized
+19166	1744	Direct product generalized
+19174	1745	Direct product generalized
+19218	1747	Direct product generalized
+19656	1748	Direct product
+19740	1749	Direct product generalized
+19898	1766	Direct product generalized
+19926	1767	Direct product generalized
+20000	1768	Direct product generalized

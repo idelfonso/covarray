@@ -8,5 +8,13 @@
     {
       "name": "nlohmann-json"
     }
-  ]
+  ],
+  "features": {
+    "bench": {
+      "description": "Google Benchmark, for the benchmark suite under bench/ (the `bench` preset)",
+      "dependencies": [
+        "benchmark"
+      ]
+    }
+  }
 }

@@ -1,0 +1,56 @@
+# Covering array sizes, t=3, v=2
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/3-2-ca.html (Wayback 20201127133425)
+k	N	source
+4	8	orthogonal array
+5	10	Derive from strength 4
+11	12	Derive from strength 4
+12	15	tabu search (Nurmela)
+14	16	Sloane
+16	17	Derive from strength 4
+20	18	Chateauneuf-Kreher doubling
+22	19	Chateauneuf-Kreher doubling
+23	20	simulated annealing (TJ-RT)
+25	21	simulated annealing (TJ-RT)
+26	22	simulated annealing (TJ-RT)
+30	23	simulated annealing (TJ-RT)
+38	24	simulated annealing (TJ-RT)
+44	25	simulated annealing (TJ-RT)
+46	26	simulated annealing (TJ-RT)
+49	27	simulated annealing (TJ-RT)
+52	28	simulated annealing (TJ-RT)
+55	29	SBSTT (TJ-AG)
+57	30	SBSTT (TJ-AG)
+68	31	simulated annealing (TJ-RT)
+88	32	Power CT11^2,T3c
+121	33	Power CT11^2
+123	35	simulated annealing (TJ-RT)
+127	36	simulated annealing (TJ-RT)
+140	37	simulated annealing (TJ-RT)
+142	39	SBSTT (TJ-AG)
+146	40	SBSTT (TJ-AG)
+163	41	SBSTT (TJ-AG)
+180	42	SBSTT (TJ-AG)
+242	43	simulated annealing (TJ-RT)
+243	44	simulated annealing (TJ-RT)
+246	45	simulated annealing (TJ-RT)
+256	46	simulated annealing (TJ-RT)
+262	47	simulated annealing (TJ-RT)
+280	48	simulated annealing (TJ-RT)
+352	49	Power CT11^3T7T3c
+484	50	Power CT11^3,T7c
+605	52	Power CT11^3,T6c
+704	53	Power CT11^3T3T3c
+968	54	Power CT11^3,T3c
+1331	55	Power CT11^3
+1332	59	Add a factor
+1452	61	Power CT12^3,cT1T1
+1584	64	Power CT12^3,cT1
+1712	66	simulated annealing (TJ-RT)
+1936	67	Power CT11^4T7T7c
+2662	68	Power CT11^4,cT9c
+2816	70	Power CT11^4T3cT3cT7c
+3872	71	Power CT11^4T7T3c
+5324	72	Power CT11^4,T7c
+6655	74	Power CT11^4,T6c
+7744	75	Power CT11^4T3T3c
+10000	76	Power CT11^4,T3c

@@ -1,0 +1,58 @@
+# Covering array sizes, t=3, v=22
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/3-22-ca.html (Wayback 20201127133425)
+k	N	source
+4	10648	Derive from strength 4
+5	10890	Li-Ji-Yin
+6	11132	Ji-Yin
+7	11857	orthogonal array fuse postop NCK
+8	12020	orthogonal array fuse postop NCK
+9	12072	orthogonal array fuse postop NCK
+10	12076	orthogonal array fuse postop NCK
+11	12080	orthogonal array fuse postop NCK
+12	12099	orthogonal array fuse postop NCK
+13	12129	orthogonal array fuse postop NCK
+16	12132	orthogonal array fuse postop NCK
+17	12140	orthogonal array fuse postop NCK
+18	12142	orthogonal array fuse postop NCK
+24	12165	orthogonal array fuse
+25	15517	orthogonal array fuse fuse fuse postop NCK
+26	15533	orthogonal array fuse fuse fuse postop NCK
+27	19327	orthogonal array fuse fuse fuse fuse fuse postop NCK
+28	19376	orthogonal array fuse fuse fuse fuse fuse postop NCK
+32	23136	Chateauneuf-Kreher doubling
+34	23144	Chateauneuf-Kreher doubling
+36	23146	Chateauneuf-Kreher doubling
+38	23169	Chateauneuf-Kreher doubling
+48	23190	Chateauneuf-Kreher doubling
+509	24309	SCPHF LFSR (TJ-IM) fuse
+553	24331	Raaphorst-Moura-Stevens fuse
+603	31219	SCPHF LFSR (TJ-IM) fuse fuse fuse
+651	31243	Raaphorst-Moura-Stevens fuse fuse fuse
+705	39329	SCPHF LFSR (TJ-IM) fuse fuse fuse fuse fuse
+757	39355	Raaphorst-Moura-Stevens fuse fuse fuse fuse fuse
+1008	45498	Chateauneuf-Kreher doubling
+1018	45519	Chateauneuf-Kreher doubling
+1106	45541	Chateauneuf-Kreher doubling
+1349	47585	Path-Restricted SCPHF RE (CLS) fuse
+1578	48091	Path-Restricted SCPHF RE (CLS) fuse
+2289	48597	SCPHF Conditional Expectation (CLS) fuse
+2312	50864	Cyclotomy (Colbourn)
+2545	56449	Cohen-Colbourn-Ling
+2765	56471	Cohen-Colbourn-Ling
+3054	56875	Cohen-Colbourn-Ling
+3318	56897	Cohen-Colbourn-Ling
+3360	58322	Cohen-Colbourn-Ling
+3480	58345	Cohen-Colbourn-Ling
+3563	58428	Cohen-Colbourn-Ling
+3871	58450	Cohen-Colbourn-Ling
+4072	58591	Cohen-Colbourn-Ling
+4416	58613	Cohen-Colbourn-Ling
+4581	58643	Cohen-Colbourn-Ling
+5090	58647	Cohen-Colbourn-Ling
+5599	58651	Cohen-Colbourn-Ling
+6108	58670	Cohen-Colbourn-Ling
+6624	58692	Cohen-Colbourn-Ling
+8144	58703	Cohen-Colbourn-Ling
+8653	58711	Cohen-Colbourn-Ling
+9162	58713	Cohen-Colbourn-Ling
+10000	58717	Colbourn-Martirosyan-TVT-Walker

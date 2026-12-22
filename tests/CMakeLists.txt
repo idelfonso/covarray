@@ -10,9 +10,12 @@ add_executable(
     error_test.cpp
     json_format_test.cpp
     spec_test.cpp
+    task_test.cpp
     text_format_test.cpp
+    thread_pool_test.cpp
     verify_report_test.cpp
     verify_test.cpp
+    version_test.cpp
 )
 target_link_libraries(
     covarray_tests

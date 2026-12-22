@@ -3,6 +3,7 @@
 #include "covarray/binary_format.hpp"
 #include "covarray/csv_format.hpp"
 #include "covarray/json_format.hpp"
+#include "covarray/log.hpp"
 #include "covarray/text_format.hpp"
 
 #include <cctype>
@@ -76,6 +77,10 @@ auto read_covering_array_file(const std::string& path)
     if (!parsed.has_value()) {
         return std::unexpected(parsed.error().message);
     }
+    log_debug(
+        "cli", "read {} ({} bytes, .{}): N={} k={} t={}", path, bytes->size(), extension,
+        parsed->array.rows(), parsed->array.columns(), parsed->spec.strength()
+    );
     return *std::move(parsed);
 }
 

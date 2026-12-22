@@ -2,12 +2,14 @@
 
 #include "covarray/combinatorics.hpp"
 #include "covarray/detail/verify_kernel.hpp"
+#include "covarray/log.hpp"
 #include "covarray/thread_pool.hpp"
 
 #include <algorithm>
 #include <atomic>
 #include <bit>
 #include <cassert>
+#include <chrono>
 #include <format>
 #include <iterator>
 #include <limits>
@@ -704,6 +706,44 @@ auto verify_reference(const CoveringArray& array, const Spec& spec) -> Verificat
 
 namespace {
 
+// For the verifiers' debug log: which kernel a verification runs.
+[[nodiscard]] auto describe_kernel(const KernelContext& context) -> std::string_view {
+    switch (context.kernel) {
+    case detail::SubsetKernel::rows:
+        return "rows";
+    case detail::SubsetKernel::bitsets:
+    case detail::SubsetKernel::bitsets_scalar:
+        return context.simd ? "bitsets (avx2)" : "bitsets (scalar)";
+    case detail::SubsetKernel::automatic:
+        break;
+    }
+    return context.simd ? "automatic (avx2)" : "automatic (scalar)";
+}
+
+// Logs, at debug level, what a verification is about to run.
+auto log_verification_plan(
+    std::string_view verifier, const CoveringArray& array, unsigned t, const ChunkPlan& plan,
+    const KernelContext& context
+) -> void {
+    if (plan.threads == 1) {
+        log_debug(
+            "verify", "{}: N={} k={} t={}, {} t-combinations sequentially, kernel {}", verifier,
+            array.rows(), array.columns(), t, plan.total_subsets, describe_kernel(context)
+        );
+        return;
+    }
+    log_debug(
+        "verify", "{}: N={} k={} t={}, {} t-combinations on {} threads in {} chunks, kernel {}",
+        verifier, array.rows(), array.columns(), t, plan.total_subsets, plan.threads,
+        plan.chunk_count, describe_kernel(context)
+    );
+}
+
+[[nodiscard]] auto elapsed_ms(std::chrono::steady_clock::time_point since) -> double {
+    return std::chrono::duration<double, std::milli>(std::chrono::steady_clock::now() - since)
+        .count();
+}
+
 auto fast_sequential(const KernelContext& context, std::size_t n, unsigned t)
     -> FastVerificationResult {
     FastVerificationResult result{.first_missing = std::nullopt};
@@ -756,10 +796,20 @@ auto verify_fast_with(
     if (total_subsets == 0) {
         return FastVerificationResult{.first_missing = std::nullopt};
     }
+    const auto started = std::chrono::steady_clock::now();
     const KernelContext context(array, levels, t, kernel);
     const auto plan = plan_chunks(total_subsets, threads, array.rows());
+    log_verification_plan("fast", array, t, plan, context);
+    const auto log_result = [&](const FastVerificationResult& result) -> void {
+        log_debug(
+            "verify", "fast: {} in {:.3f} ms", result.is_covering() ? "covering" : "not covering",
+            elapsed_ms(started)
+        );
+    };
     if (plan.threads == 1) {
-        return fast_sequential(context, n, t);
+        auto result = fast_sequential(context, n, t);
+        log_result(result);
+        return result;
     }
 
     // Set once, by whichever worker first finds a failing subset; every
@@ -795,7 +845,9 @@ auto verify_fast_with(
         }
     );
 
-    return FastVerificationResult{.first_missing = std::move(first_missing)};
+    FastVerificationResult result{.first_missing = std::move(first_missing)};
+    log_result(result);
+    return result;
 }
 
 auto verify_index_with(
@@ -810,10 +862,20 @@ auto verify_index_with(
     if (total_subsets == 0) {
         return VerificationResult{.total_tuples = 0, .missing = {}};
     }
+    const auto started = std::chrono::steady_clock::now();
     const KernelContext context(array, levels, t, kernel);
     const auto plan = plan_chunks(total_subsets, threads, array.rows());
+    log_verification_plan("index", array, t, plan, context);
+    const auto log_result = [&](const VerificationResult& result) -> void {
+        log_debug(
+            "verify", "index: {} of {} tuples missing in {:.3f} ms", result.missing.size(),
+            result.total_tuples, elapsed_ms(started)
+        );
+    };
     if (plan.threads == 1) {
-        return index_sequential(context, n, t);
+        auto result = index_sequential(context, n, t);
+        log_result(result);
+        return result;
     }
 
     // One slot per chunk (not per thread), so merging them in chunk order
@@ -852,6 +914,7 @@ auto verify_index_with(
         result.total_tuples += slot.total_tuples;
         std::ranges::move(slot.missing, std::back_inserter(result.missing));
     }
+    log_result(result);
     return result;
 }
 

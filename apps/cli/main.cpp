@@ -1,6 +1,7 @@
 #include <cstddef>
 #include <cstdio>
 #include <exception>
+#include <memory>
 #include <print>
 #include <span>
 #include <string>
@@ -8,6 +9,7 @@
 
 #include "args.hpp"
 #include "commands.hpp"
+#include "stderr_log_sink.hpp"
 
 using covarray::cli::CommandResult;
 using covarray::cli::ExitCode;
@@ -44,6 +46,9 @@ namespace {
     }
 
     const auto& parsed = *outcome.args;
+    if (parsed.log_level.has_value() && *parsed.log_level != covarray::LogLevel::off) {
+        covarray::set_log_sink(std::make_shared<covarray::cli::StderrLogSink>(), *parsed.log_level);
+    }
     const CommandResult result = parsed.command == Subcommand::verify
                                      ? covarray::cli::run_verify(
                                            parsed.file,

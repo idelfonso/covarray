@@ -1,5 +1,7 @@
 #pragma once
 
+#include "covarray/log.hpp"
+
 #include <cstdint>
 #include <optional>
 #include <string>
@@ -20,6 +22,8 @@ struct ParsedArgs {
     // Only ever set for `verify`; unset means `-j,--threads` wasn't given.
     std::optional<unsigned> threads;
     std::optional<std::string> missing_tuples_path; // only ever set for `verify`
+    // Unset means `--log-level` wasn't given: no logging.
+    std::optional<LogLevel> log_level;
 };
 
 enum class ParseStatus : std::uint8_t { run, help, usage_error };

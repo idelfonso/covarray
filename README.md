@@ -68,6 +68,12 @@ Exit codes: `0` fully covering, `1` not covering, `2` usage error, `3`
 file/parse error. Run `covarray <subcommand> --help` for the full option
 list, and `covarray --version` for the version.
 
+Both subcommands accept `--log-level LEVEL` (`trace`, `debug`, `info`,
+`warn`, `error` or `off`, the default) to log to stderr, e.g. each
+verification's thread count, kernel and timing at `debug`. The library
+itself logs nothing unless a program installs a sink; see
+[docs/design/logging.md](docs/design/logging.md).
+
 The `data/` directory holds sample covering arrays from NIST's IPOG-F
 results (`data/ipogf/`) and Colbourn's tables of best-known covering array
 sizes for t=2..6 and v=2..25 (`data/colbourn_tables/`); see
@@ -109,6 +115,8 @@ Architecture decisions and file-format specs live under `docs/`:
   covarray API throws.
 - [Core types](docs/design/core-types.md) — `Error`, `Spec`, and
   `CoveringArray`'s storage layout and ownership rules.
+- [Logging](docs/design/logging.md) — the log sink interface, what logging
+  costs when off, and the CLI and spdlog sinks.
 - [Covering array text file format](docs/design/ca-file-format.md) — the
   `.txt`/`.csv` grammar, comments, and wildcard conventions.
 - [Covering array binary file format](docs/design/ca-binary-format.md) —

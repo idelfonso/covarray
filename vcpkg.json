@@ -15,6 +15,12 @@
       "dependencies": [
         "benchmark"
       ]
+    },
+    "spdlog": {
+      "description": "spdlog, for the covarray::spdlog_sink adapter target and its tests (COVARRAY_WITH_SPDLOG)",
+      "dependencies": [
+        "spdlog"
+      ]
     }
   }
 }

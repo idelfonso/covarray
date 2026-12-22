@@ -1,6 +1,7 @@
 #include "covarray/combinatorics.hpp"
 #include "covarray/covering_array.hpp"
 #include "covarray/detail/verify_kernel.hpp"
+#include "covarray/log.hpp"
 #include "covarray/spec.hpp"
 #include "covarray/verify.hpp"
 
@@ -11,9 +12,12 @@
 #include <cstdint>
 #include <format>
 #include <iterator>
+#include <memory>
+#include <mutex>
 #include <random>
 #include <ranges>
 #include <span>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -575,6 +579,75 @@ TEST(VerifyKernel, BitsetsFindTheOnlyHoleOfAWideBinaryArray) {
         EXPECT_EQ(index.missing.front().columns, (std::vector<std::size_t>{2, 5, 9}));
         EXPECT_EQ(index.missing.front().values, (std::vector<std::uint8_t>{0, 1, 1}));
     }
+}
+
+namespace {
+
+class MessageCapturingSink final : public LogSink {
+  public:
+    auto write(const LogRecord& record) -> void override {
+        const std::scoped_lock lock(mutex_);
+        messages_.push_back(std::format("{}|{}", record.category, record.message));
+    }
+
+    [[nodiscard]] auto messages() const -> std::vector<std::string> {
+        const std::scoped_lock lock(mutex_);
+        return messages_;
+    }
+
+  private:
+    mutable std::mutex mutex_;
+    std::vector<std::string> messages_;
+};
+
+[[nodiscard]] auto
+count_starting_with(const std::vector<std::string>& messages, std::string_view prefix)
+    -> std::size_t {
+    return static_cast<std::size_t>(std::ranges::count_if(messages, [&](const std::string& m) {
+        return m.starts_with(prefix);
+    }));
+}
+
+} // namespace
+
+TEST(VerifyLogging, LogsThePlanAndResultAtDebugLevel) {
+    const auto array = make_binary_factorial_with_holes(10, {});
+    auto spec = Spec::create(3, std::vector<std::uint8_t>(10, 2));
+    ASSERT_TRUE(spec.has_value());
+
+    auto sink = std::make_shared<MessageCapturingSink>();
+    set_log_sink(sink, LogLevel::debug);
+    [[maybe_unused]] const auto fast = verify_fast_parallel(array, *spec, 4);
+    [[maybe_unused]] const auto index = verify_index(array, *spec);
+    set_log_sink(nullptr);
+
+    const auto messages = sink->messages();
+    EXPECT_EQ(
+        count_starting_with(
+            messages, "verify|fast: N=1024 k=10 t=3, 120 t-combinations on 4 threads"
+        ),
+        1U
+    );
+    EXPECT_EQ(count_starting_with(messages, "verify|fast: covering in "), 1U);
+    EXPECT_EQ(
+        count_starting_with(
+            messages, "verify|index: N=1024 k=10 t=3, 120 t-combinations sequentially"
+        ),
+        1U
+    );
+    EXPECT_EQ(count_starting_with(messages, "verify|index: 0 of 960 tuples missing in "), 1U);
+}
+
+TEST(VerifyLogging, LogsNothingAboveDebugLevel) {
+    const auto array = make_binary_factorial_with_holes(6, {});
+    auto spec = Spec::create(2, std::vector<std::uint8_t>(6, 2));
+    ASSERT_TRUE(spec.has_value());
+
+    auto sink = std::make_shared<MessageCapturingSink>();
+    set_log_sink(sink, LogLevel::info);
+    [[maybe_unused]] const auto fast = verify_fast_parallel(array, *spec);
+    set_log_sink(nullptr);
+    EXPECT_TRUE(sink->messages().empty());
 }
 
 TEST(VerifyCombination, ListsEveryMissingTupleOfOneCombination) {

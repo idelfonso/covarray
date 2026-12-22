@@ -145,13 +145,9 @@ jobs:
           mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
           cmake --workflow --preset libcxx
 
-  # MSVC and AppleClang aren't known to build covarray yet, so these two
-  # jobs report without failing CI. Remove continue-on-error from each once
-  # it passes.
   msvc:
     name: build-test (msvc)
     runs-on: windows-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v5
 
@@ -178,7 +174,6 @@ jobs:
   appleclang:
     name: build-test (appleclang)
     runs-on: macos-latest
-    continue-on-error: true
     steps:
       - uses: actions/checkout@v5
 

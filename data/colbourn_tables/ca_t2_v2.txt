@@ -1,0 +1,18 @@
+# Covering array sizes, t=2, v=2
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/2-2-ca.html (Wayback 20201127133425)
+k	N	source
+3	4	
+4	5	
+10	6	
+15	7	
+35	8	
+56	9	
+126	10	
+210	11	
+462	12	
+792	13	
+1716	14	
+3003	15	
+6435	16	
+11440	17	
+20000	18	

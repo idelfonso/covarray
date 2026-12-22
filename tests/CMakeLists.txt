@@ -15,6 +15,7 @@ add_executable(
     thread_pool_test.cpp
     verify_report_test.cpp
     verify_test.cpp
+    version_test.cpp
 )
 target_link_libraries(
     covarray_tests

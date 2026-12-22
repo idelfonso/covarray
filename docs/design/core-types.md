@@ -120,6 +120,12 @@ differently-laid-out buffer behind the same view abstractions.
   worth building for other reasons, at which point this split could
   inform which layout that model picks per instance shape — not as a
   decision to make today.
+
+  Follow-up: the verifiers now have such a per-subset cost model, but
+  what it picks between is a row scan and per-(column, value) row
+  bitsets (see `verify_index` in `include/covarray/verify.hpp`), not a
+  storage layout. The bitsets are a transposed copy built once per
+  verification call, so `CoveringArray` itself still stays row-major.
 - `ErrorCode`'s full enumeration will likely grow as later days add fallible
   operations (parsing, construction); the list above covers only what
   `Spec` validation needs.

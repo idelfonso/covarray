@@ -1,0 +1,70 @@
+# Covering array sizes, t=3, v=14
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/3-14-ca.html (Wayback 20201127133425)
+k	N	source
+4	2744	Derive from strength 4
+5	2842	Li-Ji-Yin
+6	2940	Ji-Yin
+11	3185	ordered design (CCL)
+12	3458	ordered design (CCL)
+14	3549	ordered design (CCL)
+15	3967	orthogonal array fuse fuse postop NCK
+16	4002	orthogonal array fuse fuse postop NCK
+17	4013	orthogonal array fuse fuse postop NCK
+18	4014	orthogonal array fuse fuse postop NCK
+22	6006	Chateauneuf-Kreher doubling
+24	6279	Chateauneuf-Kreher doubling
+26	6383	Chateauneuf-Kreher doubling
+28	6448	Chateauneuf-Kreher doubling
+30	7113	Chateauneuf-Kreher doubling
+32	7148	Chateauneuf-Kreher doubling
+34	7172	Chateauneuf-Kreher doubling
+36	7225	Chateauneuf-Kreher doubling
+243	8172	SCPHF LFSR (TJ-IM) fuse fuse
+273	8187	Raaphorst-Moura-Stevens fuse fuse
+275	9803	SCPHF LFSR (TJ-IM) fuse fuse fuse
+307	9819	Raaphorst-Moura-Stevens fuse fuse fuse
+324	12238	Cohen-Colbourn-Ling
+340	12282	CPHF Sim Annealing (TJ-IM) fuse fuse
+884	12376	Cyclotomy (Colbourn)
+1052	14714	Cyclotomy (Colbourn)
+1094	15302	Cyclotomy (Colbourn)
+1164	16282	Cyclotomy (Colbourn)
+1170	16589	Cohen-Colbourn-Ling
+1185	16615	Cohen-Colbourn-Ling
+1215	16719	Cohen-Colbourn-Ling
+1290	16734	Cohen-Colbourn-Ling
+1365	16747	Cohen-Colbourn-Ling
+1458	17662	Cohen-Colbourn-Ling
+1638	17677	Cohen-Colbourn-Ling
+1683	17979	Cohen-Colbourn-Ling
+1715	18011	Cohen-Colbourn-Ling
+1723	18043	Cohen-Colbourn-Ling
+1731	18155	Cohen-Colbourn-Ling
+1739	18171	Cohen-Colbourn-Ling
+1787	18187	Cohen-Colbourn-Ling
+1875	18219	Cohen-Colbourn-Ling
+1899	18251	Cohen-Colbourn-Ling
+1911	18318	Cohen-Colbourn-Ling
+1947	18379	Cohen-Colbourn-Ling
+2067	18394	Cohen-Colbourn-Ling
+2187	18410	Cohen-Colbourn-Ling
+2673	18555	Cohen-Colbourn-Ling
+3003	18570	Cohen-Colbourn-Ling
+3276	18843	Cohen-Colbourn-Ling
+3402	18919	Cohen-Colbourn-Ling
+3822	18934	Cohen-Colbourn-Ling
+4095	19352	Cohen-Colbourn-Ling
+4368	19387	Cohen-Colbourn-Ling
+4370	19481	Cohen-Colbourn-Ling fuse fuse
+4591	19664	Cohen-Colbourn-Ling fuse
+4642	19680	Cohen-Colbourn-Ling fuse
+4914	19952	Cohen-Colbourn-Ling fuse
+5220	21344	Cohen-Colbourn-Ling fuse
+5508	21805	Cohen-Colbourn-Ling
+5526	21877	Cohen-Colbourn-Ling
+5676	23410	Cohen-Colbourn-Ling
+6006	23431	Cohen-Colbourn-Ling
+6629	23772	Path-Restricted SCPHF RE (CLS) fuse fuse
+7910	24012	Path-Restricted SCPHF RE (CLS) fuse fuse
+9102	24252	Path-Restricted SCPHF RE (CLS) fuse fuse
+10000	24492	SCPHF Random Extension (CLS) fuse fuse

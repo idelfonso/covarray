@@ -1,0 +1,41 @@
+# Covering array sizes, t=3, v=16
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/3-16-ca.html (Wayback 20201127133425)
+k	N	source
+18	4096	orthogonal array
+19	6652	orthogonal array fuse fuse fuse postop NCK
+20	6670	orthogonal array fuse fuse fuse postop NCK
+34	7936	Chateauneuf-Kreher doubling
+243	8176	SCPHF LFSR (TJ-IM)
+273	8191	Raaphorst-Moura-Stevens
+275	9807	SCPHF LFSR (TJ-IM) fuse
+307	9823	Raaphorst-Moura-Stevens fuse
+313	12256	SCPHF Conditional Expectation (CLS)
+340	12286	CPHF Sim Annealing (TJ-IM)
+345	13693	SCPHF LFSR (TJ-IM) fuse fuse fuse
+381	13711	Raaphorst-Moura-Stevens fuse fuse fuse
+512	15616	Path-Restricted SCPHF RE (CLS)
+546	15631	Chateauneuf-Kreher doubling
+706	15856	Path-Restricted SCPHF RE (CLS)
+832	16096	Path-Restricted SCPHF RE (CLS)
+1097	16336	SCPHF Conditional Expectation (CLS)
+1115	16381	CPHF Random Extension (CLS)
+1154	18448	Cyclotomy (Colbourn)
+3888	19456	Colbourn-Martirosyan-TVT-Walker
+3890	19470	Cohen-Colbourn-Ling
+4368	19471	Colbourn-Martirosyan-TVT-Walker
+4370	19485	Cohen-Colbourn-Ling
+4374	20400	Cohen-Colbourn-Ling
+4625	20415	Cohen-Colbourn-Ling
+4914	20445	Cohen-Colbourn-Ling
+4915	22077	Cohen-Colbourn-Ling
+4950	22316	Cohen-Colbourn-Ling
+5184	22332	Cohen-Colbourn-Ling
+5202	22349	Cohen-Colbourn-Ling
+5219	22587	Cohen-Colbourn-Ling
+5238	22604	Cohen-Colbourn-Ling
+5526	22621	Cohen-Colbourn-Ling
+5620	23536	Path-Restricted SCPHF RE (CLS)
+6629	23776	Path-Restricted SCPHF RE (CLS)
+7910	24016	Path-Restricted SCPHF RE (CLS)
+9102	24256	Path-Restricted SCPHF RE (CLS)
+10000	24496	SCPHF Random Extension (CLS)

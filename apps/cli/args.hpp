@@ -5,6 +5,8 @@
 #include <string>
 #include <vector>
 
+#include "verify_method.hpp"
+
 namespace covarray::cli {
 
 enum class Subcommand : std::uint8_t { verify, info };
@@ -12,8 +14,11 @@ enum class Subcommand : std::uint8_t { verify, info };
 struct ParsedArgs {
     Subcommand command;
     std::string file;
-    std::optional<unsigned> strength;               // only ever set for `verify`
-    bool fast = false;                              // only ever set for `verify`
+    std::optional<unsigned> strength; // only ever set for `verify`
+    // Only ever set for `verify`; unset means no method flag was given.
+    std::optional<VerifyMethod> method;
+    // Only ever set for `verify`; unset means `-j,--threads` wasn't given.
+    std::optional<unsigned> threads;
     std::optional<std::string> missing_tuples_path; // only ever set for `verify`
 };
 
@@ -33,9 +38,11 @@ struct ParseOutcome {
 // Parses `args` (argv[1..], i.e. without the program name) into either a
 // subcommand to run or text to print. Hand-rolls just enough of a
 // traditional CLI contract for this program's two subcommands --
-// `verify <file> [-t,--strength N]` and `info <file>` -- plus `-h,--help`
+// `verify <file> [options]` and `info <file>` -- plus `-h,--help`
 // at the top level or within a subcommand, so the program doesn't need an
-// external argument-parsing library.
+// external argument-parsing library. `--version` is handled at the top
+// level only, and reported like help (`ParseStatus::help`: its text goes
+// to stdout with exit 0).
 [[nodiscard]] auto parse_args(const std::vector<std::string>& args) -> ParseOutcome;
 
 } // namespace covarray::cli

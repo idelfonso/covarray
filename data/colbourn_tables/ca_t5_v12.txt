@@ -1,0 +1,159 @@
+# Covering array sizes, t=5, v=12
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/5-12-ca.html (Wayback 20201127133425)
+k	N	source
+6	248832	Derive from strength 6
+7	294080	Augment OA
+8	318386	Augment OA
+9	343426	Augment OA
+10	366175	orthogonal array fuse postop NCK
+11	368394	orthogonal array fuse postop NCK
+12	370873	orthogonal array fuse postop NCK
+13	371076	orthogonal array fuse postop NCK
+14	371273	orthogonal array fuse postop NCK
+15	632736	extended OA (Colbourn) special fuse
+16	714023	4-Restricted SCPHF RE (CL) fuse
+18	740387	3-Restricted SCPHF RE (CL) fuse
+19	742571	SCPHF Random Extension (CLS) fuse
+29	1085303	4-Restricted SCPHF RE (CL) fuse
+31	1111667	3-Restricted SCPHF RE (CL) fuse
+44	1428035	4,4-Restricted SCPHF RE (CL) fuse
+47	1454399	4,3-restricted SCPHF RE (CL) fuse
+48	1456583	4-Restricted SCPHF RE (CL) fuse
+51	1480763	3,3-Restricted SCPHF RE (CL) fuse
+52	1482791	3,2-restricted SCPHF RE (CL) fuse
+53	1482947	3-Restricted SCPHF RE (CL) fuse
+55	1484975	2-Restricted SCPHF RE (CL) fuse
+75	1799315	4,4-Restricted SCPHF RE (CL) fuse
+84	1827863	4-Restricted SCPHF RE (CL) fuse
+88	1854227	3-Restricted SCPHF RE (CL) fuse
+92	1856255	2-Restricted SCPHF RE (CL) fuse
+93	1856411	SCPHF Random Extension (CLS) fuse
+106	2142047	4,4,4-Restricted SCPHF RE (CL) fuse
+120	2170595	4,4-Restricted SCPHF RE (CL) fuse
+140	2199143	4-Restricted SCPHF RE (CL) fuse
+153	2225507	3-Restricted SCPHF RE (CL) fuse
+156	2227535	2-Restricted SCPHF RE (CL) fuse
+157	2227691	SCPHF Random Extension (CLS) fuse
+186	2513327	4,4,4-Restricted SCPHF RE (CL) fuse
+209	2541875	4,4-Restricted SCPHF RE (CL) fuse
+237	2570423	4-Restricted SCPHF RE (CL) fuse
+261	2596787	3-Restricted SCPHF RE (CL) fuse
+271	2598815	2-Restricted SCPHF RE (CL) fuse
+272	2598971	SCPHF Random Extension (CLS) fuse
+324	2884607	4,4,4-Restricted SCPHF RE (CL) fuse
+349	2913155	4,4-Restricted SCPHF RE (CL) fuse
+379	2941703	4-Restricted SCPHF RE (CL) fuse
+442	2968067	3-Restricted SCPHF RE (CL) fuse
+450	2970095	2-Restricted SCPHF RE (CL) fuse
+452	2970251	SCPHF Random Extension (CLS) fuse
+454	2970335	CPHF Random Extension (CLS) fuse
+523	3255887	4,4,4-Restricted SCPHF RE (CL) fuse
+567	3284435	4,4-Restricted SCPHF RE (CL) fuse
+653	3312983	4-Restricted SCPHF RE (CL) fuse
+750	3339347	3-Restricted SCPHF RE (CL) fuse
+764	3341375	2-Restricted SCPHF RE (CL) fuse
+767	3341531	SCPHF Random Extension (CLS) fuse
+768	4572827	Add 1 factors
+769	5257115	Add 2 factors
+770	5485211	Add 3 factors
+771	5793949	Add 4 factors
+772	5832064	Add 5 factors
+777	6331739	Add 13 factors
+780	6331895	Add 13 factors
+781	7563191	Add 13 factors
+782	8247479	Add 13 factors
+783	8475575	Add 13 factors
+784	8784313	Add 13 factors
+785	8822428	Add 13 factors
+790	9322103	Add 13 factors
+793	9322259	Add 13 factors
+815	9646758	perfect hash family3,1122,749T307
+823	9648786	perfect hash family3,1122,749T299
+825	9648942	perfect hash family3,1122,749T297
+827	9649026	perfect hash family3,1122,749T295
+830	9652842	perfect hash family3,1143,763T313
+832	9652998	perfect hash family3,1143,763T311
+834	9653082	perfect hash family3,1143,763T309
+836	9653394	perfect hash family3,1149,767T313
+849	9853302	perfect hash family3,849,567
+892	9910398	perfect hash family3,978,653T86
+896	9934578	perfect hash family3,1122,749T226
+903	9938634	perfect hash family3,1143,763T240
+978	9938946	perfect hash family3,978,653
+1026	9991674	perfect hash family3,1122,749T96
+1033	9995730	perfect hash family3,1143,763T110
+1035	9996042	perfect hash family3,1149,767T114
+1123	10018038	perfect hash family3,1123,750
+1130	10022094	perfect hash family3,1143,763T13
+1132	10022406	perfect hash family3,1149,767T17
+1144	10024122	perfect hash family3,1144,764
+1146	10024434	perfect hash family3,1149,767T3
+1149	10024590	perfect hash family3,1149,767
+1150	11337330	Add 1 factors
+1204	11507388	Martirosyan-TVT
+1205	11562828	Martirosyan-TVT variant
+1228	11618268	Martirosyan-TVT
+1306	12055115	Martirosyan-Colbourn
+1322	12081479	Martirosyan-Colbourn
+1490	12105503	Martirosyan-Colbourn
+1500	12127811	Martirosyan-Colbourn
+1528	12129839	Martirosyan-Colbourn
+1534	12129995	Martirosyan-Colbourn
+1620	12823552	perfect hash family4,3125,625T301
+1745	12852100	perfect hash family4,3125,625T276
+1850	12852306	Power N-CT43^2+1
+1895	12880648	perfect hash family4,3125,625T246
+2210	12907012	perfect hash family4,3125,625T183
+2250	12909040	perfect hash family4,3125,625T175
+2260	12909196	perfect hash family4,3125,625T173
+2270	12909280	perfect hash family4,3125,625T171
+2615	13194832	perfect hash family4,3125,625T102
+2835	13223380	perfect hash family4,3125,625T58
+3125	13251928	perfect hash family4,3125,625
+3126	14900740	Add 1 factors
+3127	15640468	Add 2 factors
+3212	15822546	Power N-CT73^2T29
+3431	15848910	Power N-CT73^2T26
+3504	15851094	Power N-CT73^2T25
+3723	15875274	Power N-CT73^2T22
+3796	15877302	Power N-CT73^2T21
+3869	15877458	Power N-CT73^2T20
+4015	15879486	Power N-CT73^2T18
+4125	16079322	Power N-CT79^2T24T4
+4233	16103658	Power N-CT83^2T32
+4316	16105686	Power N-CT83^2T31
+4399	16105842	Power N-CT83^2T30
+4565	16107870	Power N-CT83^2T28
+5331	16193826	Power N-CT73^2+2
+5341	16365114	Power N-CT79^2Trin4,4,4
+5625	16393662	Power N-CT79^2T4T4
+6225	16422210	Power N-CT83^2T8
+6890	16450758	Power N-CT83^2+1
+6977	16647474	Power N-CT89^2Trin1,5,5
+7056	16649502	Power N-CT89^2T5T5
+7066	16667754	Power N-CT89^2Arc(5)T5
+7146	16669782	Power N-CT89^2Arc(4)T5
+7227	16671810	Power N-CT89^2Arc(3)T5
+7309	16673838	Power N-CT89^2Arc(2)T5
+7392	16675866	Power N-CT89^2T5T1
+7476	16677894	Power N-CT89^2T5
+7486	16696146	Power N-CT89^2Arc(5)
+7571	16698174	Power N-CT89^2Arc(4)
+7657	16700202	Power N-CT89^2Arc(3)
+7744	16702230	Power N-CT89^2T1T1
+7832	16704258	Power N-CT89^2T1
+7924	16706286	Power N-CT89^2+3
+7925	16707690	perfect hash family9,7925,93
+8029	18421038	Power N-CT97^2Trin5,5,5
+8116	18421194	Power N-CT97^2Trin4,5,5
+8204	18421350	Power N-CT97^2Trin4,4,5
+8293	18421506	Power N-CT97^2Trin4,4,4
+8464	18706830	Power N-CT97^2T5T5
+8556	18706986	Power N-CT97^2T5T4
+8649	18707142	Power N-CT97^2T4T4
+8652	18964230	perfect hash family9,10609,103T19
+9064	18990594	perfect hash family9,10609,103T15
+9476	18992622	perfect hash family9,10609,103T11
+9579	18992778	perfect hash family9,10609,103T10
+9944	19218978	perfect hash family9,12769,113T25
+10000	19221006	perfect hash family9,11881,109T17

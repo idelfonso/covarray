@@ -1,0 +1,76 @@
+# Covering array sizes, t=4, v=13
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/4-13-ca.html (Wayback 20201127133425)
+k	N	source
+14	28561	orthogonal array
+15	54756	extended OA (Colbourn)
+21	54925	3-Restricted SCPHF RE (CL)
+27	56953	2-Restricted SCPHF RE (CL)
+28	57121	CPHF Random Extension (CLS)
+51	83473	3-Restricted SCPHF RE (CL)
+55	85501	2-Restricted SCPHF RE (CL)
+57	85657	SCPHF Random Extension (CLS)
+94	109837	3,3-Restricted SCPHF RE (CL)
+105	111865	3,2-Restricted SCPHF RE (CL)
+106	112021	3-Restricted SCPHF RE (CL)
+119	113893	2,2-Restricted SCPHF RE (CL)
+121	114049	2-Restricted SCPHF RE (CL)
+124	114205	SCPHF Random Extension (CLS)
+169	136045	Colbourn-Martirosyan-TVT-Walker
+177	138385	3,3-Restricted SCPHF RE (CL)
+205	140413	3,2-Restricted SCPHF RE (CL)
+217	140569	3-Restricted SCPHF RE (CL)
+249	142441	2,2-Restricted SCPHF RE (CL)
+262	142597	2-Restricted SCPHF RE (CL)
+265	142753	SCPHF Random Extension (CLS)
+266	142801	CPHF Random Extension (CLS)
+324	164749	3,3,3-Restricted SCPHF RE (CL)
+375	166933	3,3-Restricted SCPHF RE (CL)
+421	168961	3,2-Restricted SCPHF RE (CL)
+434	169117	3-Restricted SCPHF RE (CL)
+505	170989	2,2-Restricted SCPHF RE (CL)
+514	171145	2-Restricted SCPHF RE (CL)
+533	171301	SCPHF Random Extension (CLS)
+534	171361	CPHF Random Extension (CLS)
+661	193297	3,3,3-Restricted SCPHF RE (CL)
+745	195481	3,3-Restricted SCPHF RE (CL)
+850	197509	3,2-Restricted SCPHF RE (CL)
+878	197665	3-Restricted SCPHF RE (CL)
+1017	199537	2,2-Restricted SCPHF RE (CL)
+1077	199693	2-Restricted SCPHF RE (CL)
+1083	199849	SCPHF Random Extension (CLS)
+1104	199921	CPHF Random Extension (CLS)
+1990	228397	SCPHF Random Extension (CLS)
+2040	228481	CPHF Random Extension (CLS)
+3067	256945	SCPHF Random Extension (CLS)
+3112	257041	CPHF Random Extension (CLS)
+3113	337849	Add a factor
+3146	355219	Colbourn-Martirosyan-TVT-Walker
+3159	374191	Colbourn-Martirosyan-TVT-Walker
+3211	374371	Colbourn-Martirosyan-TVT-Walker
+3237	376399	Colbourn-Martirosyan-TVT-Walker
+3302	376555	Colbourn-Martirosyan-TVT-Walker
+3380	381751	Colbourn-Martirosyan-TVT-Walker
+3406	383779	Colbourn-Martirosyan-TVT-Walker
+3445	383935	Colbourn-Martirosyan-TVT-Walker
+3458	383983	Colbourn-Martirosyan-TVT-Walker
+3549	405931	Colbourn-Martirosyan-TVT-Walker
+3980	408889	Colbourn-Martirosyan-TVT-Walker
+4080	408973	Colbourn-Martirosyan-TVT-Walker
+4199	420277	Colbourn-Martirosyan-TVT-Walker
+4212	422305	Colbourn-Martirosyan-TVT-Walker
+4394	424489	Colbourn-Martirosyan-TVT-Walker
+4758	424633	Colbourn-Martirosyan-TVT-Walker
+4875	426361	Colbourn-Martirosyan-TVT-Walker
+5473	428389	Colbourn-Martirosyan-TVT-Walker
+5642	428545	Colbourn-Martirosyan-TVT-Walker
+6383	430417	Colbourn-Martirosyan-TVT-Walker
+6565	432289	Colbourn-Martirosyan-TVT-Walker
+6682	432445	Colbourn-Martirosyan-TVT-Walker
+6929	432601	Colbourn-Martirosyan-TVT-Walker
+6942	432661	Colbourn-Martirosyan-TVT-Walker
+7566	454597	Colbourn-Martirosyan-TVT-Walker
+8593	456469	Colbourn-Martirosyan-TVT-Walker
+9516	458653	Colbourn-Martirosyan-TVT-Walker
+9685	459085	Colbourn-Martirosyan-TVT-Walker
+9854	461113	Colbourn-Martirosyan-TVT-Walker
+10000	479401	Colbourn-Martirosyan-TVT-Walker

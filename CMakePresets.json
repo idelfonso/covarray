@@ -60,6 +60,18 @@
       }
     },
     {
+      "name": "bench",
+      "displayName": "Benchmarks (Release)",
+      "inherits": "release",
+      "binaryDir": "${sourceDir}/build/bench",
+      "cacheVariables": {
+        "VCPKG_MANIFEST_FEATURES": "bench",
+        "COVARRAY_BUILD_TESTS": "OFF",
+        "COVARRAY_BUILD_CLI": "OFF",
+        "COVARRAY_BUILD_BENCHMARKS": "ON"
+      }
+    },
+    {
       "name": "fuzz",
       "displayName": "libFuzzer harnesses (Clang)",
       "inherits": "dev",
@@ -81,7 +93,8 @@
     { "name": "asan-ubsan", "configurePreset": "asan-ubsan" },
     { "name": "tsan", "configurePreset": "tsan" },
     { "name": "coverage", "configurePreset": "coverage" },
-    { "name": "fuzz", "configurePreset": "fuzz" }
+    { "name": "fuzz", "configurePreset": "fuzz" },
+    { "name": "bench", "configurePreset": "bench" }
   ],
   "testPresets": [
     {

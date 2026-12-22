@@ -1,0 +1,72 @@
+# Covering array sizes, t=5, v=5
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/5-5-ca.html (Wayback 20201127133425)
+k	N	source
+6	3125	orthogonal array
+7	4375	Ji-Li-Yin
+8	5000	Xu-Ji-Dong
+12	5625	4-Restricted SCPHF RE (CL)
+13	6245	SCPHF Sim Annealing (TJ-IM)
+16	8745	4-Restricted SCPHF RE (CL)
+17	9245	Restricted CPHF Sim Annealing (TJ-IM)
+19	9365	Restricted CPHF Sim Annealing (TJ-IM)
+21	11245	4,4-Restricted SCPHF RE (CL)
+22	11745	Restricted CPHF Sim Annealing (TJ-IM)
+23	11845	Restricted CPHF Sim Annealing (TJ-IM)
+25	11865	Restricted CPHF Sim Annealing (TJ-IM)
+27	12485	Restricted CPHF Sim Annealing (TJ-IM)
+31	14365	Restricted CPHF Sim Annealing (TJ-IM)
+32	14985	Restricted CPHF Sim Annealing (TJ-IM)
+34	15485	Restricted CPHF Sim Annealing (TJ-IM)
+35	15585	Restricted CPHF Sim Annealing (TJ-IM)
+39	15605	Restricted CPHF Sim Annealing (TJ-IM)
+40	17985	4,3-restricted SCPHF RE (CL)
+43	18105	Restricted CPHF Sim Annealing (TJ-IM)
+44	18605	Restricted CPHF Sim Annealing (TJ-IM)
+52	18725	Restricted CPHF Sim Annealing (TJ-IM)
+58	21225	Restricted CPHF Sim Annealing (TJ-IM)
+60	21785	Restricted CPHF Sim Annealing (TJ-IM)
+77	21845	Restricted CPHF Sim Annealing (TJ-IM)
+83	23725	Restricted CPHF Sim Annealing (TJ-IM)
+85	24885	Restricted CPHF Sim Annealing (TJ-IM)
+102	24965	Restricted CPHF Sim Annealing (TJ-IM)
+111	27465	Restricted CPHF Sim Annealing (TJ-IM)
+143	28085	Restricted CPHF Sim Annealing (TJ-IM)
+200	31205	Restricted CPHF Sim Annealing (TJ-IM)
+270	34365	Restricted CPHF Sim Annealing (TJ-IM)
+350	37489	Restricted CPHF Sim Annealing (TJ-IM)
+359	40325	3,3-Restricted SCPHF RE (CL)
+364	40525	2,2-Restricted SCPHF RE (CL)
+500	40613	Restricted CPHF Sim Annealing (TJ-IM)
+700	43737	Restricted CPHF Sim Annealing (TJ-IM)
+914	46861	Restricted CPHF Sim Annealing (TJ-IM)
+1377	49985	Restricted CPHF Sim Annealing (TJ-IM)
+1800	53109	Restricted CPHF Sim Annealing (TJ-IM)
+2400	56233	Restricted CPHF Sim Annealing (TJ-IM)
+2401	76093	Add 1 factors
+2402	85593	Add 2 factors
+2403	88093	Add 3 factors
+2405	90593	Add 5 factors
+2406	110453	Add 5 factors
+2407	119953	Add 5 factors
+2408	122453	Add 5 factors
+2410	124953	Add 5 factors
+2412	140566	Martirosyan-Colbourn
+2604	140590	Martirosyan-Colbourn
+2754	141166	Martirosyan-Colbourn
+3122	144290	Martirosyan-Colbourn
+3200	144890	Martirosyan-Colbourn
+3600	147386	Martirosyan-Colbourn
+3688	150510	Martirosyan-Colbourn
+4200	151110	Martirosyan-Colbourn
+4800	153606	Martirosyan-Colbourn
+4802	173466	Martirosyan-Colbourn
+4804	182966	Martirosyan-Colbourn
+4806	185466	Martirosyan-Colbourn
+4810	187966	Martirosyan-Colbourn
+5333	196596	perfect hash family9,5333,77
+5484	196812	perfect hash family4,7776,1296T382
+7776	199936	perfect hash family4,7776,1296
+7777	221556	Power N-CT101^2T24
+8383	223436	Power N-CT101^2T18
+8585	224596	Power N-CT101^2T16
+10000	224676	Power N-CT101^2

@@ -1,0 +1,73 @@
+# Covering array sizes, t=2, v=5
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/2-5-ca.html (Wayback 20201127133425)
+k	N	source
+6	25	orthogonal array
+7	29	Fix 1 symbols (Meagher-Stevens)
+8	33	Fix 1 symbols (Meagher-Stevens)
+9	35	simulated annealing (Cohen)
+10	36	tabu search (Rouse-Lamarre)
+11	37	simulated annealing (Torres-Jimenez)
+13	38	simulated annealing (Torres-Jimenez)
+14	39	simulated annealing (Torres-Jimenez)
+21	40	cover starter (Colbourn,Torres-Jimenez)
+35	45	PCAx2PCA
+36	46	simulated annealing (Torres-Jimenez)
+38	48	simulated annealing (Torres-Jimenez)
+43	49	simulated annealing (Torres-Jimenez)
+45	50	simulated annealing (Torres-Jimenez)
+47	51	simulated annealing (Torres-Jimenez)
+52	53	simulated annealing (Torres-Jimenez)
+54	54	simulated annealing (Torres-Jimenez)
+55	55	simulated annealing (Torres-Jimenez)
+61	56	simulated annealing (Torres-Jimenez)
+69	57	simulated annealing (Torres-Jimenez)
+77	58	PCAxPCA postop TJ-SA
+83	59	PCAx2PCA
+125	60	PCAx2PCA
+126	62	PCAx2PCA
+146	64	PCAxPCA
+220	65	simulated annealing (Torres-Jimenez)
+224	68	PCAxPCA postop TJ-SA
+252	69	PCAx2PCA
+262	70	PCAx2PCA
+273	71	PCAx2PCA
+301	73	PCAx2PCA
+312	74	PCAx2PCA
+440	75	PCAxPCA
+441	77	Direct product
+451	78	PCAx2PCA
+485	79	PCAx2PCA
+730	80	PCAx2PCA
+750	81	PCAxPCA
+794	83	PCAxPCA
+897	84	PCAxPCA
+1289	85	PCAx2PCA
+1292	87	PCAx2PCA
+1324	88	PCAx2PCA
+1509	89	PCAx2PCA
+1535	90	PCAx2PCA
+1600	91	PCAx2PCA
+1638	92	PCAxPCA
+1813	93	PCAxPCA
+1887	94	PCAxPCA
+2605	95	PCAxPCA
+2625	97	Direct product
+2829	98	PCAxPCA
+3049	99	PCAxPCA
+4589	100	PCAxPCA
+4620	102	Direct product
+4684	103	PCAxPCA
+5255	104	PCAxPCA
+7545	105	PCAx2PCA
+7734	106	PCAxPCA
+8236	108	PCAxPCA
+9274	109	PCAxPCA
+9652	110	PCAxPCA
+10061	111	PCAxPCA
+11099	113	PCAxPCA
+11508	114	PCAxPCA
+15225	115	PCAxPCA
+15600	116	PCAxPCA
+16599	118	PCAxPCA
+18680	119	PCAxPCA
+20000	120	Direct product

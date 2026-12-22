@@ -3,6 +3,9 @@ repos:
     rev: v6.0.0
     hooks:
       - id: trailing-whitespace
+        # Tab-separated tables whose last column can be empty: a row's
+        # trailing tab is a field separator, not stray whitespace.
+        exclude: ^data/colbourn_tables/
       - id: end-of-file-fixer
       - id: mixed-line-ending
         args: [--fix=lf]

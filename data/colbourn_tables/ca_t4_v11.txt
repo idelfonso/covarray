@@ -1,0 +1,76 @@
+# Covering array sizes, t=4, v=11
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/4-11-ca.html (Wayback 20201127133425)
+k	N	source
+12	14641	orthogonal array
+13	27482	orthogonal array fuse fuse postop NCK
+14	27544	orthogonal array fuse fuse postop NCK
+20	27951	3-Restricted SCPHF RE (CL)
+24	29161	2-Restricted SCPHF RE (CL)
+43	42581	3-Restricted SCPHF RE (CL)
+47	43791	2-Restricted SCPHF RE (CL)
+49	43901	SCPHF Random Extension (CLS)
+80	55891	3,3-Restricted SCPHF RE (CL)
+84	57101	3,2-Restricted SCPHF RE (CL)
+89	57211	3-Restricted SCPHF RE (CL)
+95	58311	2,2-Restricted SCPHF RE (CL)
+96	58421	2-Restricted SCPHF RE (CL)
+99	58531	SCPHF Random Extension (CLS)
+100	58561	CPHF Random Extension (CLS)
+121	69091	Colbourn-Martirosyan-TVT-Walker
+141	70521	3,3-Restricted SCPHF RE (CL)
+160	71731	3,2-Restricted SCPHF RE (CL)
+170	71841	3-Restricted SCPHF RE (CL)
+193	72941	2,2-Restricted SCPHF RE (CL)
+199	73051	2-Restricted SCPHF RE (CL)
+203	73161	SCPHF Random Extension (CLS)
+207	73201	CPHF Random Extension (CLS)
+242	83831	3,3,3-Restricted SCPHF RE (CL)
+287	85151	3,3-Restricted SCPHF RE (CL)
+309	86361	3,2-Restricted SCPHF RE (CL)
+329	86471	3-Restricted SCPHF RE (CL)
+377	87571	2,2-Restricted SCPHF RE (CL)
+383	87681	2-Restricted SCPHF RE (CL)
+394	87791	SCPHF Random Extension (CLS)
+396	87841	CPHF Random Extension (CLS)
+462	98461	3,3,3-Restricted SCPHF RE (CL)
+518	99781	3,3-Restricted SCPHF RE (CL)
+606	100991	3,2-Restricted SCPHF RE (CL)
+613	101101	3-Restricted SCPHF RE (CL)
+719	102201	2,2-Restricted SCPHF RE (CL)
+761	102311	2-Restricted SCPHF RE (CL)
+781	102421	SCPHF Random Extension (CLS)
+782	102481	CPHF Random Extension (CLS)
+942	113091	3,3,3-Restricted SCPHF RE (CL)
+1046	114411	3,3-Restricted SCPHF RE (CL)
+1184	115621	3,2-Restricted SCPHF RE (CL)
+1202	115731	3-Restricted SCPHF RE (CL)
+1253	116831	2,2-Restricted SCPHF RE (CL)
+1480	116941	2-Restricted SCPHF RE (CL)
+1507	117051	SCPHF Random Extension (CLS)
+1508	117121	CPHF Random Extension (CLS)
+2556	131681	SCPHF Random Extension (CLS)
+2595	131761	CPHF Random Extension (CLS)
+2596	175541	Add a factor
+2597	188851	Add a factor
+2640	206261	Colbourn-Martirosyan-TVT-Walker
+2662	207471	Colbourn-Martirosyan-TVT-Walker
+2926	207791	Colbourn-Martirosyan-TVT-Walker
+3157	208791	Colbourn-Martirosyan-TVT-Walker
+3399	210001	Colbourn-Martirosyan-TVT-Walker
+3619	210111	Colbourn-Martirosyan-TVT-Walker
+4147	211211	Colbourn-Martirosyan-TVT-Walker
+4213	211321	Colbourn-Martirosyan-TVT-Walker
+4334	211431	Colbourn-Martirosyan-TVT-Walker
+4356	211481	Colbourn-Martirosyan-TVT-Walker
+4378	222101	Colbourn-Martirosyan-TVT-Walker
+4708	230131	Colbourn-Martirosyan-TVT-Walker
+5082	231231	Colbourn-Martirosyan-TVT-Walker
+5698	232551	Colbourn-Martirosyan-TVT-Walker
+6050	233761	Colbourn-Martirosyan-TVT-Walker
+6666	242561	Colbourn-Martirosyan-TVT-Walker
+6743	242671	Colbourn-Martirosyan-TVT-Walker
+7909	243771	Colbourn-Martirosyan-TVT-Walker
+8371	243881	Colbourn-Martirosyan-TVT-Walker
+8591	243991	Colbourn-Martirosyan-TVT-Walker
+8602	244051	Colbourn-Martirosyan-TVT-Walker
+10000	254661	Colbourn-Martirosyan-TVT-Walker

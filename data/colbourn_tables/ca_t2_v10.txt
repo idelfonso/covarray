@@ -1,0 +1,150 @@
+# Covering array sizes, t=2, v=10
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/2-10-ca.html (Wayback 20201127133425)
+k	N	source
+4	100	orthogonal array
+6	102	Incomplete Transversal Design
+7	111	Add Factor SO (AG-TJ-IM)
+8	112	Add Factor SO (AG-TJ-IM)
+9	113	Add Factor SO (AG-TJ-IM)
+10	115	Add Factor SO (AG-TJ-IM)
+12	116	Add Factor SO (AG-TJ-IM)
+13	120	projection (C)
+14	127	Fix 1 symbols (LCDST)
+15	136	Fix 1 symbols (Meagher-Stevens)
+16	145	Fix 1 symbols (Meagher-Stevens)
+17	149	simulated annealing (Torres-Jimenez)
+18	150	Fix 2 symbols (LCDST) postop TJ-SA
+20	155	Fix 3 symbols (LCDST)
+21	162	Fix 3 symbols (LCDST) postop TJ-SA
+22	166	Fix 3 symbols (LCDST) postop TJ-SA
+23	171	Fix 3 symbols (LCDST) postop TJ-SA
+25	178	Fix 4 symbols (LCDST) postop TJ-SA
+26	185	Fix 4 symbols (LCDST)
+30	190	simulated annealing (Torres-Jimenez)
+36	191	simulated annealing (Torres-Jimenez)
+37	198	simulated annealing (Torres-Jimenez)
+39	199	simulated annealing (Torres-Jimenez)
+49	200	Direct product generalized
+70	202	simulated annealing (Torres-Jimenez)
+73	204	simulated annealing (Torres-Jimenez)
+74	205	simulated annealing (Torres-Jimenez)
+78	206	simulated annealing (Torres-Jimenez)
+84	211	Direct product
+96	212	Direct product generalized
+108	213	Direct product generalized
+109	215	Direct product generalized
+121	216	Direct product generalized
+134	217	simulated annealing (Torres-Jimenez)
+144	218	Direct product
+154	219	simulated annealing (Torres-Jimenez)
+167	220	simulated annealing (Torres-Jimenez)
+169	221	simulated annealing (Torres-Jimenez)
+170	230	Direct product generalized
+171	235	Direct product generalized
+173	236	Direct product generalized
+182	237	Direct product
+190	243	simulated annealing (Torres-Jimenez)
+195	244	PCAxPCA
+204	250	Direct product
+205	252	Direct product generalized
+209	253	PCAx2PCA
+221	257	simulated annealing (Torres-Jimenez)
+222	259	Direct product generalized
+234	260	Direct product
+240	263	Direct product
+260	265	Direct product
+274	272	PCAxPCA
+286	276	Direct product
+288	280	PCAxPCA
+299	281	Direct product
+302	284	Direct product generalized
+312	285	Direct product generalized
+325	288	Direct product
+333	290	Direct product generalized
+388	291	Direct product generalized
+432	292	Direct product
+438	296	Direct product
+444	297	Direct product
+468	298	Direct product
+478	299	Direct product generalized
+588	300	Direct product
+604	301	Direct product generalized
+782	302	Direct product generalized
+807	303	Direct product generalized
+858	304	Direct product generalized
+864	305	Direct product
+866	306	Direct product generalized
+888	307	Direct product
+894	308	simulated annealing (Torres-Jimenez)
+936	309	Direct product
+939	310	Direct product generalized
+1001	311	Direct product generalized
+1144	312	Direct product generalized
+1287	313	Direct product generalized
+1309	315	Direct product generalized
+1452	316	Direct product generalized
+1595	317	Direct product generalized
+1725	318	Direct product generalized
+1829	319	Direct product generalized
+1887	320	Direct product generalized
+1920	321	Direct product
+1937	323	simulated annealing (Torres-Jimenez)
+1978	327	PCAxPCA
+2028	328	Direct product
+2166	329	simulated annealing (Torres-Jimenez)
+2197	330	simulated annealing (Torres-Jimenez)
+2325	337	PCAxPCA
+2355	338	PCAxPCA
+2366	344	Direct product
+2492	346	PCAx2PCA
+2524	347	PCAx2PCA
+2535	353	Direct product
+2548	354	PCAxPCA
+2659	355	PCAx2PCA
+2693	356	PCAx2PCA
+2748	359	PCAxPCA
+2915	360	PCAxPCA
+2965	361	PCAxPCA
+2998	362	PCAxPCA
+3040	364	PCAxPCA
+3262	365	PCAxPCA
+3314	366	PCAxPCA
+3380	371	Direct product
+3403	372	PCAxPCA
+3461	373	PCAxPCA
+3483	374	PCAxPCA
+3531	376	PCAxPCA
+3597	377	PCAxPCA
+3641	378	PCAxPCA
+3698	381	PCAxPCA
+3766	382	PCAxPCA
+3788	383	PCAxPCA
+3810	384	PCAxPCA
+3912	386	Direct product generalized
+3943	388	Direct product generalized
+4071	389	PCAxPCA
+4137	390	PCAxPCA
+4664	391	Direct product generalized
+5148	392	Direct product generalized
+5180	397	Direct product
+5460	398	Direct product
+5797	399	Direct product generalized
+7044	400	Direct product
+7359	401	Direct product generalized
+9393	402	Direct product generalized
+9647	403	Direct product generalized
+10054	404	Direct product generalized
+10296	405	Direct product generalized
+10340	406	Direct product generalized
+10582	407	Direct product generalized
+10670	408	Direct product generalized
+11154	409	Direct product generalized
+11220	410	Direct product generalized
+11605	411	Direct product generalized
+11968	412	Direct product generalized
+13541	413	Direct product generalized
+14894	414	Direct product generalized
+15301	415	Direct product generalized
+17160	416	Direct product generalized
+18997	417	Direct product generalized
+20000	418	Direct product generalized

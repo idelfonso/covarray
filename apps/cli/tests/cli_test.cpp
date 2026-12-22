@@ -1,3 +1,5 @@
+#include "covarray/covarray.hpp"
+
 #include <gtest/gtest.h>
 
 #include <filesystem>
@@ -7,6 +9,7 @@
 #include <optional>
 #include <string>
 #include <string_view>
+#include <utility>
 
 #include "args.hpp"
 #include "commands.hpp"
@@ -86,20 +89,103 @@ TEST(CliFileFormat, SurfacesTheUnderlyingReaderMessageOnMalformedContent) {
     EXPECT_FALSE(parsed.error().empty());
 }
 
-TEST(CliCommands, VerifyReportsFullCoverage) {
+TEST(CliCommands, VerifyDefaultsToTheFastCheck) {
+    const TempFile covered("txt", fully_covered_text);
+    const auto covered_result = run_verify(covered.path(), VerifyOptions{});
+    EXPECT_EQ(covered_result.code, ExitCode::success);
+    EXPECT_NE(covered_result.message.find("fully covering (fast check)"), std::string::npos);
+
+    const TempFile truncated("txt", truncated_text);
+    const auto truncated_result = run_verify(truncated.path(), VerifyOptions{});
+    EXPECT_EQ(truncated_result.code, ExitCode::not_covering);
+    EXPECT_NE(truncated_result.message.find("not covering (fast check)"), std::string::npos);
+}
+
+// `index` and `reference` both enumerate every missing tuple, and must
+// print the same report for the same file.
+class CliFullEnumeration : public ::testing::TestWithParam<VerifyMethod> {};
+
+TEST_P(CliFullEnumeration, VerifyReportsFullCoverage) {
     const TempFile file("txt", fully_covered_text);
-    const auto result = run_verify(file.path(), VerifyOptions{});
+    VerifyOptions options;
+    options.method = GetParam();
+    const auto result = run_verify(file.path(), options);
     EXPECT_EQ(result.code, ExitCode::success);
     EXPECT_NE(result.message.find("100.0000%"), std::string::npos);
     EXPECT_NE(result.message.find("fully covering"), std::string::npos);
+    EXPECT_EQ(result.message.find("fast check"), std::string::npos);
 }
 
-TEST(CliCommands, VerifyReportsMissingTuplesForATruncatedArray) {
+TEST_P(CliFullEnumeration, VerifyReportsMissingTuplesForATruncatedArray) {
     const TempFile file("txt", truncated_text);
-    const auto result = run_verify(file.path(), VerifyOptions{});
+    VerifyOptions options;
+    options.method = GetParam();
+    const auto result = run_verify(file.path(), options);
     EXPECT_EQ(result.code, ExitCode::not_covering);
     EXPECT_NE(result.message.find("75.0000%"), std::string::npos);
     EXPECT_NE(result.message.find("missing 3 tuple(s)"), std::string::npos);
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    IndexAndReference, CliFullEnumeration,
+    ::testing::Values(VerifyMethod::index, VerifyMethod::reference),
+    [](const ::testing::TestParamInfo<VerifyMethod>& param_info) -> std::string {
+        return param_info.param == VerifyMethod::index ? "Index" : "Reference";
+    }
+);
+
+TEST(CliCommands, VerifyGivesTheSameAnswerForEveryThreadCount) {
+    for (const auto text : {fully_covered_text, truncated_text}) {
+        const TempFile file("txt", text);
+        for (const auto method : {VerifyMethod::fast, VerifyMethod::index}) {
+            VerifyOptions single;
+            single.method = method;
+            single.threads = 1;
+            const auto expected = run_verify(file.path(), single);
+            for (const unsigned threads : {0U, 2U, 8U}) {
+                VerifyOptions options = single;
+                options.threads = threads;
+                const auto result = run_verify(file.path(), options);
+                EXPECT_EQ(result.code, expected.code);
+                // The full report is deterministic; so is the fast check's
+                // output on a covering array. On a non-covering one, the
+                // fast check reports whichever missing tuple a thread found
+                // first, so only its verdict is compared.
+                if (method == VerifyMethod::index || expected.code == ExitCode::success) {
+                    EXPECT_EQ(result.message, expected.message);
+                } else {
+                    EXPECT_NE(result.message.find("not covering (fast check)"), std::string::npos);
+                }
+            }
+        }
+    }
+}
+
+TEST(CliCommands, EffectiveThreadCountCapsAtTheHardwareThreadCount) {
+    EXPECT_EQ(effective_thread_count(100000, 16), 16U);
+    EXPECT_EQ(effective_thread_count(16, 16), 16U);
+    EXPECT_EQ(effective_thread_count(4, 16), 4U);
+    EXPECT_EQ(effective_thread_count(1, 16), 1U);
+    // 0 already means "one per hardware thread".
+    EXPECT_EQ(effective_thread_count(0, 16), 0U);
+    // Unknown hardware thread count: nothing to cap against.
+    EXPECT_EQ(effective_thread_count(100000, 0), 100000U);
+    // A one-thread machine turns any -j into the sequential path.
+    EXPECT_EQ(effective_thread_count(8, 1), 1U);
+}
+
+TEST(CliCommands, IndexAndReferencePrintTheSameReport) {
+    for (const auto text : {fully_covered_text, truncated_text}) {
+        const TempFile file("txt", text);
+        VerifyOptions index_options;
+        index_options.method = VerifyMethod::index;
+        VerifyOptions reference_options;
+        reference_options.method = VerifyMethod::reference;
+        const auto index = run_verify(file.path(), index_options);
+        const auto reference = run_verify(file.path(), reference_options);
+        EXPECT_EQ(index.code, reference.code);
+        EXPECT_EQ(index.message, reference.message);
+    }
 }
 
 TEST(CliCommands, VerifyStrengthOverrideChecksADifferentStrengthThanTheFile) {
@@ -108,6 +194,7 @@ TEST(CliCommands, VerifyStrengthOverrideChecksADifferentStrengthThanTheFile) {
     // 4 rows can cover at most 4 of the 8 possible triples.
     VerifyOptions options;
     options.strength = 3U;
+    options.method = VerifyMethod::index;
     const auto result = run_verify(file.path(), options);
     EXPECT_EQ(result.code, ExitCode::not_covering);
     EXPECT_NE(result.message.find("t=3"), std::string::npos);
@@ -131,7 +218,7 @@ TEST(CliCommands, VerifyReportsAFileErrorForAMissingFile) {
 TEST(CliCommands, VerifyFastReportsFullCoverage) {
     const TempFile file("txt", fully_covered_text);
     VerifyOptions options;
-    options.fast = true;
+    options.method = VerifyMethod::fast;
     const auto result = run_verify(file.path(), options);
     EXPECT_EQ(result.code, ExitCode::success);
     EXPECT_NE(result.message.find("fully covering (fast check)"), std::string::npos);
@@ -140,7 +227,7 @@ TEST(CliCommands, VerifyFastReportsFullCoverage) {
 TEST(CliCommands, VerifyFastReportsOnlyTheFirstMissingTupleForATruncatedArray) {
     const TempFile file("txt", truncated_text);
     VerifyOptions options;
-    options.fast = true;
+    options.method = VerifyMethod::fast;
     const auto result = run_verify(file.path(), options);
     EXPECT_EQ(result.code, ExitCode::not_covering);
     EXPECT_NE(result.message.find("not covering (fast check)"), std::string::npos);
@@ -173,10 +260,33 @@ TEST(CliCommands, VerifyWritesEveryMissingTupleToTheRequestedFile) {
     std::filesystem::remove(report_path, ignored);
 }
 
+TEST(CliCommands, VerifyWritesMissingTuplesWithTheReferenceVerifier) {
+    const TempFile file("txt", truncated_text);
+    const auto report_path =
+        std::filesystem::temp_directory_path() /
+        std::format("covarray_cli_test_report_{}.txt", static_cast<const void*>(&file));
+    VerifyOptions options;
+    options.method = VerifyMethod::reference;
+    options.missing_tuples_path = report_path.string();
+    const auto result = run_verify(file.path(), options);
+    EXPECT_EQ(result.code, ExitCode::not_covering);
+
+    std::ifstream report(report_path);
+    ASSERT_TRUE(report.is_open());
+    const std::string contents(
+        (std::istreambuf_iterator<char>(report)), std::istreambuf_iterator<char>()
+    );
+    EXPECT_NE(contents.find("missing=3"), std::string::npos);
+
+    report.close();
+    std::error_code ignored;
+    std::filesystem::remove(report_path, ignored);
+}
+
 TEST(CliCommands, VerifyRejectsCombiningFastWithMissingTuplesOutput) {
     const TempFile file("txt", fully_covered_text);
     VerifyOptions options;
-    options.fast = true;
+    options.method = VerifyMethod::fast;
     options.missing_tuples_path = "ignored.txt";
     const auto result = run_verify(file.path(), options);
     EXPECT_EQ(result.code, ExitCode::usage_error);
@@ -209,6 +319,24 @@ TEST(CliArgs, TopLevelHelpFlagPrintsHelpWithoutRequiringASubcommand) {
         EXPECT_EQ(outcome.status, ParseStatus::help);
         EXPECT_NE(outcome.text.find("Usage: covarray"), std::string::npos);
     }
+}
+
+TEST(CliArgs, VersionFlagPrintsTheLibraryVersion) {
+    const auto outcome = parse_args({"--version"});
+    EXPECT_EQ(outcome.status, ParseStatus::help);
+    EXPECT_EQ(outcome.text, std::format("covarray {}\n", covarray::version_string));
+    EXPECT_FALSE(outcome.args.has_value());
+}
+
+TEST(CliArgs, VersionFlagRejectsExtraArguments) {
+    const auto outcome = parse_args({"--version", "verify"});
+    EXPECT_EQ(outcome.status, ParseStatus::usage_error);
+    EXPECT_NE(outcome.text.find("unexpected extra argument 'verify'"), std::string::npos);
+}
+
+TEST(CliArgs, TopLevelHelpListsTheVersionFlag) {
+    const auto outcome = parse_args({"--help"});
+    EXPECT_NE(outcome.text.find("--version"), std::string::npos);
 }
 
 TEST(CliArgs, UnrecognizedSubcommandIsAUsageError) {
@@ -266,20 +394,60 @@ TEST(CliArgs, VerifyHelpFlagPrintsHelpInsteadOfParsing) {
     const auto outcome = parse_args({"verify", "--help"});
     EXPECT_EQ(outcome.status, ParseStatus::help);
     EXPECT_NE(outcome.text.find("covarray verify"), std::string::npos);
+    // `exit_code.hpp` promises the exit-code contract is in --help.
+    EXPECT_NE(outcome.text.find("Exit codes:"), std::string::npos);
 }
 
-TEST(CliArgs, VerifyParsesTheFastFlag) {
-    const auto outcome = parse_args({"verify", "array.txt", "--fast"});
-    ASSERT_EQ(outcome.status, ParseStatus::run);
-    ASSERT_TRUE(outcome.args.has_value());
-    EXPECT_TRUE(outcome.args->fast);
+TEST(CliArgs, VerifyParsesEachMethodFlag) {
+    const std::pair<std::string, VerifyMethod> cases[] = {
+        {"--fast", VerifyMethod::fast},
+        {"--index", VerifyMethod::index},
+        {"--reference", VerifyMethod::reference},
+    };
+    for (const auto& [flag, method] : cases) {
+        const auto outcome = parse_args({"verify", "array.txt", flag});
+        ASSERT_EQ(outcome.status, ParseStatus::run) << flag;
+        ASSERT_TRUE(outcome.args.has_value()) << flag;
+        EXPECT_EQ(outcome.args->method, method) << flag;
+    }
 }
 
-TEST(CliArgs, VerifyWithoutFastLeavesItUnset) {
+TEST(CliArgs, VerifyWithoutAMethodFlagLeavesItUnset) {
     const auto outcome = parse_args({"verify", "array.txt"});
     ASSERT_EQ(outcome.status, ParseStatus::run);
     ASSERT_TRUE(outcome.args.has_value());
-    EXPECT_FALSE(outcome.args->fast);
+    EXPECT_FALSE(outcome.args->method.has_value());
+}
+
+TEST(CliArgs, VerifyRejectsTwoDifferentMethodFlags) {
+    const auto outcome = parse_args({"verify", "array.txt", "--index", "--reference"});
+    EXPECT_EQ(outcome.status, ParseStatus::usage_error);
+    EXPECT_NE(outcome.text.find("--index"), std::string::npos);
+    EXPECT_NE(outcome.text.find("--reference"), std::string::npos);
+}
+
+TEST(CliArgs, VerifyParsesTheThreadsOption) {
+    for (const std::string flag : {"-j", "--threads"}) {
+        const auto outcome = parse_args({"verify", "array.txt", flag, "4"});
+        ASSERT_EQ(outcome.status, ParseStatus::run) << flag;
+        EXPECT_EQ(outcome.args->threads, 4U) << flag;
+    }
+    const auto unset = parse_args({"verify", "array.txt"});
+    ASSERT_EQ(unset.status, ParseStatus::run);
+    EXPECT_FALSE(unset.args->threads.has_value());
+}
+
+TEST(CliArgs, VerifyRejectsABadThreadsValue) {
+    EXPECT_EQ(parse_args({"verify", "array.txt", "-j", "four"}).status, ParseStatus::usage_error);
+    EXPECT_EQ(parse_args({"verify", "array.txt", "-j", "-1"}).status, ParseStatus::usage_error);
+    EXPECT_EQ(parse_args({"verify", "array.txt", "-j"}).status, ParseStatus::usage_error);
+    EXPECT_EQ(parse_args({"info", "array.txt", "-j", "2"}).status, ParseStatus::usage_error);
+}
+
+TEST(CliArgs, VerifyAcceptsTheSameMethodFlagTwice) {
+    const auto outcome = parse_args({"verify", "array.txt", "--index", "--index"});
+    ASSERT_EQ(outcome.status, ParseStatus::run);
+    EXPECT_EQ(outcome.args->method, VerifyMethod::index);
 }
 
 TEST(CliArgs, VerifyParsesTheMissingTuplesOption) {
@@ -299,6 +467,8 @@ TEST(CliArgs, VerifyRejectsAMissingTuplesFlagWithoutAValue) {
 
 TEST(CliArgs, InfoDoesNotAcceptTheFastFlagOrMissingTuplesOption) {
     EXPECT_EQ(parse_args({"info", "array.txt", "--fast"}).status, ParseStatus::usage_error);
+    EXPECT_EQ(parse_args({"info", "array.txt", "--index"}).status, ParseStatus::usage_error);
+    EXPECT_EQ(parse_args({"info", "array.txt", "--reference"}).status, ParseStatus::usage_error);
     EXPECT_EQ(
         parse_args({"info", "array.txt", "-o", "report.txt"}).status, ParseStatus::usage_error
     );

@@ -1,0 +1,21 @@
+# Covering array sizes, t=3, v=23
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/3-23-ca.html (Wayback 20201127133425)
+k	N	source
+24	12167	orthogonal array
+25	15612	orthogonal array fuse fuse postop NCK
+26	15613	orthogonal array fuse fuse postop NCK
+27	19524	orthogonal array fuse fuse fuse fuse postop NCK
+28	19549	orthogonal array fuse fuse fuse fuse postop NCK
+48	23805	Chateauneuf-Kreher doubling
+509	24311	SCPHF LFSR (TJ-IM)
+553	24333	Raaphorst-Moura-Stevens
+603	31221	SCPHF LFSR (TJ-IM) fuse fuse
+651	31245	Raaphorst-Moura-Stevens fuse fuse
+705	39331	SCPHF LFSR (TJ-IM) fuse fuse fuse fuse
+757	39357	Raaphorst-Moura-Stevens fuse fuse fuse fuse
+1033	47081	Path-Restricted SCPHF RE (CLS)
+1106	47103	Chateauneuf-Kreher doubling
+1349	47587	Path-Restricted SCPHF RE (CLS)
+1578	48093	Path-Restricted SCPHF RE (CLS)
+2289	48599	SCPHF Conditional Expectation (CLS)
+10000	58719	Colbourn-Martirosyan-TVT-Walker

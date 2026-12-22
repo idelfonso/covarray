@@ -1,0 +1,115 @@
+# Covering array sizes, t=5, v=18
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/5-18-ca.html (Wayback 20201127133425)
+k	N	source
+6	1889568	Derive from strength 6
+7	1955178	Ji-Li-Yin
+8	2235668	Augment OA
+9	2360788	Augment OA
+20	2476097	orthogonal array fuse
+21	4444632	extended OA (Colbourn) special fuse
+22	4945337	3-Restricted SCPHF RE (CL) fuse
+24	6436333	orthogonal array fuse fuse fuse fuse fuse
+37	7297955	4-Restricted SCPHF RE (CL) fuse
+40	7421417	3-Restricted SCPHF RE (CL) fuse
+41	7428257	SCPHF Random Extension (CLS) fuse
+60	9643733	4,4-Restricted SCPHF RE (CL) fuse
+68	9774035	4-Restricted SCPHF RE (CL) fuse
+75	9897497	3-Restricted SCPHF RE (CL) fuse
+77	9903995	2-Restricted SCPHF RE (CL) fuse
+78	9904337	SCPHF Random Extension (CLS) fuse
+107	12119813	4,4-Restricted SCPHF RE (CL) fuse
+126	12250115	4-Restricted SCPHF RE (CL) fuse
+136	12373577	3-Restricted SCPHF RE (CL) fuse
+143	12380075	2-Restricted SCPHF RE (CL) fuse
+180	14465591	4,4,4-Restricted SCPHF RE (CL) fuse
+207	14595893	4,4-Restricted SCPHF RE (CL) fuse
+233	14726195	4-Restricted SCPHF RE (CL) fuse
+258	14849657	3-Restricted SCPHF RE (CL) fuse
+262	14856155	2-Restricted SCPHF RE (CL) fuse
+269	14856587	CPHF Random Extension (CLS) fuse
+343	16941671	4,4,4-Restricted SCPHF RE (CL) fuse
+373	17071973	4,4-Restricted SCPHF RE (CL) fuse
+446	17202275	4-Restricted SCPHF RE (CL) fuse
+461	17325737	3-Restricted SCPHF RE (CL) fuse
+466	17332235	2-Restricted SCPHF RE (CL) fuse
+470	17332577	SCPHF Random Extension (CLS) fuse
+473	17332685	CPHF Random Extension (CLS) fuse
+597	19417751	4,4,4-Restricted SCPHF RE (CL) fuse
+671	19548053	4,4-Restricted SCPHF RE (CL) fuse
+723	19678355	4-Restricted SCPHF RE (CL) fuse
+838	19801817	3-Restricted SCPHF RE (CL) fuse
+851	19808315	2-Restricted SCPHF RE (CL) fuse
+852	26957699	Add 1 factors
+853	32118695	Add 2 factors
+854	35653553	Add 3 factors
+855	36240984	Add 4 factors
+856	36454581	Add 5 factors
+857	38429531	Add 19 factors
+860	38436029	Add 19 factors
+870	38455523	Add 19 factors
+871	45604907	Add 19 factors
+872	50765903	Add 19 factors
+873	54300761	Add 19 factors
+874	54888192	Add 19 factors
+875	55101789	Add 19 factors
+878	56929368	perfect hash family3,1254,837T376
+883	56935866	perfect hash family3,1254,837T371
+887	56936208	perfect hash family3,1254,837T367
+890	56936316	perfect hash family3,1254,837T364
+894	56949204	perfect hash family3,1275,851T381
+897	56949312	perfect hash family3,1275,851T378
+931	58513854	perfect hash family3,1005,671T74
+1005	58644156	perfect hash family3,1005,671
+1031	58904760	perfect hash family3,1083,723T52
+1083	59035062	perfect hash family3,1083,723
+1088	59151684	perfect hash family3,1254,837T166
+1095	59164680	perfect hash family3,1275,851T180
+1140	59281986	perfect hash family3,1254,837T114
+1147	59294982	perfect hash family3,1275,851T128
+1255	59405448	perfect hash family3,1255,838
+1262	59418444	perfect hash family3,1275,851T13
+1275	59424942	perfect hash family3,1275,851
+1276	66574326	Add 1 factors
+1336	66586860	Power N-CT41^2Trin1,4,4
+1369	66593700	Power N-CT41^2T4T4
+1375	66696642	Power N-CT41^2Arc(4)T4
+1409	66703482	Power N-CT41^2Arc(3)T4
+1444	66710322	Power N-CT41^2Arc(2)T4
+1480	66717162	Power N-CT41^2T4T1
+1517	66724002	Power N-CT41^2T4
+1523	66826944	Power N-CT41^2Arc(4)
+1561	66833784	Power N-CT41^2Arc(3)
+1600	66840624	Power N-CT41^2T1T1
+1640	66847464	Power N-CT41^2T1
+1681	66854304	Power N-CT41^2
+1715	75585826	perfect hash family4,3125,625T282
+1865	75716128	perfect hash family4,3125,625T252
+2230	75846430	perfect hash family4,3125,625T179
+2305	75969892	perfect hash family4,3125,625T164
+2330	75976390	perfect hash family4,3125,625T159
+2350	75976732	perfect hash family4,3125,625T155
+2365	75976840	perfect hash family4,3125,625T152
+2985	78061906	perfect hash family4,3125,625T28
+3125	78192208	perfect hash family4,3125,625
+4236	86662944	Power N-CT79^2Arc(9)T19
+4796	86793246	Power N-CT79^2Arc(9)T11
+5286	86916708	Power N-CT79^2Arc(9)T4
+5426	86923206	Power N-CT79^2Arc(9)T2
+5495	89138682	Power N-CT79^2Arc(8)T2
+5566	89139024	Power N-CT79^2Arc(9)
+5637	91354500	Power N-CT79^2Arc(8)
+5709	93569976	Power N-CT79^2Arc(7)
+5782	95785452	Power N-CT79^2Arc(6)
+5856	98000928	Power N-CT79^2Arc(5)
+5931	100216404	Power N-CT79^2Arc(4)
+6007	102431880	Power N-CT79^2Arc(3)
+6084	104647356	Power N-CT79^2T1T1
+6420	106602228	perfect hash family9,11449,107T47
+7276	106732530	perfect hash family9,11449,107T39
+8025	106855992	perfect hash family9,11449,107T32
+8239	106862490	perfect hash family9,11449,107T30
+8346	106862832	perfect hash family9,11449,107T29
+8968	107898408	perfect hash family9,14986,126T51
+9204	107904906	perfect hash family9,14986,126T49
+9322	107905248	perfect hash family9,14986,126T48
+10000	109078308	Power N-CT101^2

@@ -1,0 +1,40 @@
+# Covering array sizes, t=3, v=9
+# source: http://www.public.asu.edu/~ccolbou/src/tabby/3-9-ca.html (Wayback 20201127133425)
+k	N	source
+10	729	orthogonal array
+11	1175	orthogonal array fuse fuse postop NCK
+12	1195	orthogonal array fuse fuse postop NCK
+20	1377	Chateauneuf-Kreher doubling
+75	1449	SCPHF LFSR (TJ-IM)
+91	1457	Raaphorst-Moura-Stevens
+92	2105	Add a factor
+134	2169	SCPHF Conditional Expectation (CLS)
+140	2185	CPHF Sim Annealing (TJ-IM)
+162	2673	Path-Restricted SCPHF RE (CLS)
+182	2681	Chateauneuf-Kreher doubling
+253	2745	Path-Restricted SCPHF RE (CLS)
+292	2817	Path-Restricted SCPHF RE (CLS)
+364	2889	SCPHF Conditional Expectation (CLS)
+373	2913	CPHF Random Extension (CLS)
+675	3321	Colbourn-Martirosyan-TVT-Walker
+676	3328	Cohen-Colbourn-Ling
+819	3329	Colbourn-Martirosyan-TVT-Walker
+820	3336	Cohen-Colbourn-Ling
+967	3609	SCPHF Conditional Expectation (CLS)
+1000	3641	CPHF Random Extension (CLS)
+1030	3969	Path-Restricted SCPHF RE (CLS)
+1300	4041	Path-Restricted SCPHF RE (CLS)
+1436	4113	Path-Restricted SCPHF RE (CLS)
+1664	4185	Path-Restricted SCPHF RE (CLS)
+1895	4257	Path-Restricted SCPHF RE (CLS)
+2633	4329	SCPHF Conditional Expectation (CLS)
+2665	4689	Path-Restricted SCPHF RE (CLS)
+3182	4761	Path-Restricted SCPHF RE (CLS)
+3613	4833	Path-Restricted SCPHF RE (CLS)
+4193	4905	Path-Restricted SCPHF RE (CLS)
+4726	4977	Path-Restricted SCPHF RE (CLS)
+7228	5049	SCPHF Conditional Expectation (CLS)
+7381	5216	Cohen-Colbourn-Ling
+7937	5481	Path-Restricted SCPHF RE (CLS)
+9526	5553	Path-Restricted SCPHF RE (CLS)
+10000	5625	Path-Restricted SCPHF RE (CLS)

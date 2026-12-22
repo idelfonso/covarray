@@ -39,10 +39,11 @@ if(COVARRAY_WITH_SPDLOG)
 endif()
 
 # The GDB pretty printers (tools/gdb/), checked by running gdb on a small
-# program. Skipped without gdb, and in sanitizer builds, where the
-# runtime's own setup can get in the way of running under ptrace.
+# program. Skipped without gdb, in sanitizer builds, where the runtime's
+# own setup can get in the way of running under ptrace, and with MSVC,
+# whose PDB debug info gdb can't read (Windows CI runners do have a gdb).
 find_program(COVARRAY_GDB gdb)
-if(COVARRAY_GDB AND NOT CMAKE_CXX_FLAGS MATCHES "-fsanitize")
+if(COVARRAY_GDB AND NOT MSVC AND NOT CMAKE_CXX_FLAGS MATCHES "-fsanitize")
     add_executable(covarray_gdb_print_target gdb/print_target.cpp)
     target_link_libraries(covarray_gdb_print_target PRIVATE covarray::covarray covarray_warnings)
     # Debug info even in Release, so gdb can see the arguments' types.

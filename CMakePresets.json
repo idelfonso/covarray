@@ -74,6 +74,16 @@
       }
     },
     {
+      "name": "profile",
+      "displayName": "Profiling (Release + debug info + frame pointers)",
+      "inherits": "release",
+      "binaryDir": "${sourceDir}/build/profile",
+      "cacheVariables": {
+        "CMAKE_CXX_FLAGS": "$env{CXXFLAGS} -g -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer",
+        "COVARRAY_BUILD_TESTS": "OFF"
+      }
+    },
+    {
       "name": "fuzz",
       "displayName": "libFuzzer harnesses (Clang)",
       "inherits": "dev",
@@ -96,7 +106,8 @@
     { "name": "tsan", "configurePreset": "tsan" },
     { "name": "coverage", "configurePreset": "coverage" },
     { "name": "fuzz", "configurePreset": "fuzz" },
-    { "name": "bench", "configurePreset": "bench" }
+    { "name": "bench", "configurePreset": "bench" },
+    { "name": "profile", "configurePreset": "profile" }
   ],
   "testPresets": [
     {

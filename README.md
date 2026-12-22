@@ -121,6 +121,8 @@ Architecture decisions and file-format specs live under `docs/`:
   `.txt`/`.csv` grammar, comments, and wildcard conventions.
 - [Covering array binary file format](docs/design/ca-binary-format.md) —
   the versioned `.bin` layout.
+- [Performance](docs/performance.md) — how to profile the verifier with
+  `perf` and flame graphs, and what the first profile found.
 - [Benchmarks](bench/README.md) — the verifier benchmark suite, how to run
   it (`bench` preset), and recorded results.
 

@@ -69,3 +69,7 @@ Testing/
 
 # local planning notes
 plan/
+
+# perf profiles (docs/performance.md)
+perf.data
+perf.data.old

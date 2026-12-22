@@ -317,8 +317,27 @@ TEST(CliArgs, TopLevelHelpFlagPrintsHelpWithoutRequiringASubcommand) {
     for (const std::string flag : {"-h", "--help"}) {
         const auto outcome = parse_args({flag});
         EXPECT_EQ(outcome.status, ParseStatus::help);
-        EXPECT_NE(outcome.text.find("Usage: covarray"), std::string::npos);
+        EXPECT_NE(outcome.text.find("Usage:\n  covarray verify <file>"), std::string::npos);
     }
+}
+
+TEST(CliArgs, TopLevelUsageListsEverySubcommandOption) {
+    // With no arguments too: that's a usage error, but prints the same text.
+    for (const auto& outcome : {parse_args({"--help"}), parse_args({})}) {
+        for (const std::string_view option :
+             {"-t,--strength N", "--fast", "--index", "--reference", "-j,--threads N",
+              "-o,--missing-tuples FILE", "--log-level LEVEL", "covarray info <file>",
+              "--version"}) {
+            EXPECT_NE(outcome.text.find(option), std::string::npos) << option;
+        }
+    }
+}
+
+TEST(CliArgs, SubcommandHelpStartsWithItsSynopsis) {
+    EXPECT_TRUE(parse_args({"verify", "--help"})
+                    .text.starts_with("Usage: covarray verify <file> [-t,--strength N]"));
+    EXPECT_TRUE(parse_args({"info", "--help"})
+                    .text.starts_with("Usage: covarray info <file> [--log-level LEVEL]\n"));
 }
 
 TEST(CliArgs, VersionFlagPrintsTheLibraryVersion) {
@@ -337,6 +356,39 @@ TEST(CliArgs, VersionFlagRejectsExtraArguments) {
 TEST(CliArgs, TopLevelHelpListsTheVersionFlag) {
     const auto outcome = parse_args({"--help"});
     EXPECT_NE(outcome.text.find("--version"), std::string::npos);
+}
+
+TEST(CliArgs, BothSubcommandsParseTheLogLevel) {
+    for (const std::string subcommand : {"verify", "info"}) {
+        const auto outcome = parse_args({subcommand, "array.txt", "--log-level", "debug"});
+        ASSERT_EQ(outcome.status, ParseStatus::run) << subcommand;
+        EXPECT_EQ(outcome.args->log_level, LogLevel::debug) << subcommand;
+    }
+}
+
+TEST(CliArgs, LogLevelIsUnsetByDefault) {
+    const auto outcome = parse_args({"verify", "array.txt"});
+    ASSERT_EQ(outcome.status, ParseStatus::run);
+    EXPECT_FALSE(outcome.args->log_level.has_value());
+}
+
+TEST(CliArgs, RejectsAnUnknownLogLevel) {
+    const auto outcome = parse_args({"verify", "array.txt", "--log-level", "loud"});
+    EXPECT_EQ(outcome.status, ParseStatus::usage_error);
+    EXPECT_NE(outcome.text.find("got 'loud'"), std::string::npos);
+}
+
+TEST(CliArgs, RejectsALogLevelFlagWithoutAValue) {
+    const auto outcome = parse_args({"info", "array.txt", "--log-level"});
+    EXPECT_EQ(outcome.status, ParseStatus::usage_error);
+    EXPECT_NE(outcome.text.find("--log-level requires a value"), std::string::npos);
+}
+
+TEST(CliArgs, SubcommandHelpListsTheLogLevelOption) {
+    for (const std::string subcommand : {"verify", "info"}) {
+        const auto outcome = parse_args({subcommand, "--help"});
+        EXPECT_NE(outcome.text.find("--log-level LEVEL"), std::string::npos) << subcommand;
+    }
 }
 
 TEST(CliArgs, UnrecognizedSubcommandIsAUsageError) {

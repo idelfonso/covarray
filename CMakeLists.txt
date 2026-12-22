@@ -44,6 +44,7 @@ find_package(Threads REQUIRED)
 add_library(
     covarray
     src/covarray.cpp
+    src/log.cpp
     src/spec.cpp
     src/format_support.cpp
     src/text_format.cpp
@@ -66,6 +67,23 @@ configure_file(
     @ONLY
 )
 
+# Log calls below this level compile to nothing (covarray/log.hpp).
+set(COVARRAY_LOG_LEVELS trace debug info warn error off)
+set(COVARRAY_LOG_MIN_LEVEL trace CACHE STRING "Lowest log level compiled in (${COVARRAY_LOG_LEVELS})")
+set_property(CACHE COVARRAY_LOG_MIN_LEVEL PROPERTY STRINGS ${COVARRAY_LOG_LEVELS})
+list(FIND COVARRAY_LOG_LEVELS "${COVARRAY_LOG_MIN_LEVEL}" COVARRAY_LOG_MIN_LEVEL_VALUE)
+if(COVARRAY_LOG_MIN_LEVEL_VALUE EQUAL -1)
+    list(JOIN COVARRAY_LOG_LEVELS ", " covarray_log_levels_text)
+    message(FATAL_ERROR
+        "COVARRAY_LOG_MIN_LEVEL must be one of ${covarray_log_levels_text} "
+        "(got '${COVARRAY_LOG_MIN_LEVEL}')")
+endif()
+configure_file(
+    cmake/log_config.hpp.in
+    ${PROJECT_BINARY_DIR}/include/covarray/log_config.hpp
+    @ONLY
+)
+
 target_include_directories(
     covarray
     PUBLIC
@@ -80,6 +98,18 @@ target_link_libraries(covarray PRIVATE covarray_warnings nlohmann_json::nlohmann
 # PUBLIC: thread_pool.hpp exposes std::jthread, so consumers need the
 # platform's thread library at link time too.
 target_link_libraries(covarray PUBLIC Threads::Threads)
+
+# The spdlog adapter (covarray/spdlog_sink.hpp) is header-only, so the
+# library itself never links spdlog; this option only adds the
+# covarray::spdlog_sink target, which does, and its tests. The vcpkg
+# `spdlog` feature installs spdlog.
+option(COVARRAY_WITH_SPDLOG "Build the spdlog log-sink adapter target and its tests" OFF)
+if(COVARRAY_WITH_SPDLOG)
+    find_package(spdlog CONFIG REQUIRED)
+    add_library(covarray_spdlog_sink INTERFACE)
+    add_library(covarray::spdlog_sink ALIAS covarray_spdlog_sink)
+    target_link_libraries(covarray_spdlog_sink INTERFACE covarray::covarray spdlog::spdlog)
+endif()
 
 option(COVARRAY_BUILD_TESTS "Build tests" ${PROJECT_IS_TOP_LEVEL})
 if(COVARRAY_BUILD_TESTS)

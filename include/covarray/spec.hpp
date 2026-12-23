@@ -30,12 +30,11 @@ struct ForbiddenTuple {
 /// Deliberately absent: the number of rows N. N is the *output* of
 /// construction (the algorithm searches for a good, ideally minimal, N for
 /// the requested strength/levels), not an input describing what to cover —
-/// this is why the plan has a `bounds` command to estimate N from (t, k, v)
-/// rather than have the caller pick it. A finished `CoveringArray` carries
-/// its own N as its row count; a future fixed-N decision-problem search
-/// (e.g. simulated annealing asking "does an N-row CA exist?") would take N
-/// as a construction option, not add it here, since it's a parameter of
-/// *how* to search, not of *what* to cover.
+/// estimating it from (t, k, v) is a separate problem. A finished
+/// `CoveringArray` carries its own N as its row count; a future fixed-N
+/// decision-problem search (e.g. simulated annealing asking "does an N-row
+/// CA exist?") would take N as a construction option, not add it here,
+/// since it's a parameter of *how* to search, not of *what* to cover.
 class Spec {
   public:
     /// `seed_rows`: rows a construction must include as-is (e.g. existing

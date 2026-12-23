@@ -14,7 +14,7 @@ covering arrays.
 
 - **Core types:** `CoveringArray` (row-major storage with `std::mdspan` views)
   and `Spec` (strength, per-column levels, forbidden tuples and seed rows).
-  Fallible functions return `std::expected`, never throw.
+  Functions that can fail on their input return `std::expected`.
 - **Verification:** `verify_fast` stops at the first missing tuple,
   `verify_index` lists every one, and `verify_fast_parallel` and
   `verify_index_parallel` spread the work over threads. `verify_reference` is a

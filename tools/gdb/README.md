@@ -31,4 +31,5 @@ For every session, add that same line to `~/.gdbinit`. In VS Code
 ```
 
 The `GdbPrinters.*` CTest test checks the output above on every build
-with gdb available, except sanitizer builds.
+with gdb available, except sanitizer builds and MSVC, whose debug info gdb
+can't read.

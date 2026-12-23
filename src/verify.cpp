@@ -538,8 +538,8 @@ __attribute__((target("avx2"))) auto scan_bitset_tuples_avx2(
 // + 1)` of the way down, so a tuple costs that fraction of the bitset's
 // blocks, and at least one. Fitted to bench/ (see bench/README.md): this
 // picks the faster kernel on every instance there, from binary arrays
-// (bitsets up to 7x faster) to orthogonal arrays, where every tuple
-// appears exactly once (rows up to 5x faster at v=23).
+// (bitsets win) to orthogonal arrays with a large v, where every tuple
+// appears exactly once (rows win).
 [[nodiscard]] auto bitsets_are_cheaper(
     std::uint64_t total, std::size_t t, std::size_t rows, std::size_t words
 ) noexcept -> bool {

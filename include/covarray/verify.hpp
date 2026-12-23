@@ -71,7 +71,8 @@ struct VerificationResult {
 ///   non-zero. The ANDs over a subset's first t-1 columns are cached and
 ///   reused by the following subsets that share those columns, so a
 ///   subset costs ~ v^t short bitset tests. Wins when tuples appear in
-///   many rows (small v^t, e.g. binary arrays: up to ~7x faster).
+///   many rows (small v^t, e.g. binary arrays; bench/README.md has
+///   the measured speedups).
 ///
 /// `verify_index_parallel` splits the work across threads. Same
 /// precondition as `verify_reference`.

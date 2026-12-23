@@ -8,7 +8,9 @@
 // - `verify_fast` and `verify_index`, sequential;
 // - `verify_fast_parallel` and `verify_index_parallel` with the automatic
 //   thread count (`threads:auto`), and at 1, 2, 4, ... threads up to
-//   `std::thread::hardware_concurrency()` (thread scaling).
+//   `std::thread::hardware_concurrency()` (thread scaling);
+// - each per-subset kernel forced (`-rows`, `-bitsets`, `-bitsets-scalar`),
+//   on one thread and on every hardware thread.
 //
 // Wall-clock time (`UseRealTime`) is what's reported, since the parallel
 // verifiers' work happens on pool threads the main thread's CPU time
@@ -224,9 +226,9 @@ auto register_instance(const Instance& instance) -> void {
 } // namespace
 
 auto main(int argc, char** argv) -> int {
-    // Ordered roughly by cost. The first three have the most t-subsets
-    // (0.9M to 5.4M); the last three exercise larger v^t per subset: exactly
-    // one full 64-bit word (2^6), v=3, and more than one word (3^4 = 81).
+    // The first three have the most t-subsets (0.9M to 5.5M); the other two
+    // IPOG-F arrays exercise exactly one full 64-bit word of tuples (2^6),
+    // and v=3.
     std::vector<Instance> instances;
     for (const auto* stem :
          {"t4_v2_k70_N111", "t3_v2_k226_N55", "t5_v2_k60_N277", "t6_v2_k15_N276",

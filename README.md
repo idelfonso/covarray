@@ -4,9 +4,8 @@
 
 **covarray** is a library for constructing, verifying and working with
 [covering arrays](https://math.nist.gov/coveringarrays/coveringarray.html), the combinatorial
-designs behind pairwise and t-way software testing. The core is written in modern
-C++23, with a Python package on top, a command-line tool and, later, a
-network API.
+designs behind pairwise and t-way software testing. It is a modern C++23 library
+with a command-line tool; a Python package and a network API are planned.
 
 > **Status: early development.** Verifying covering arrays works, from the CLI and
 > from C++ (see [Known limitations](#known-limitations)). Constructing them, the
@@ -118,8 +117,8 @@ builds each against the commit under test.
 - **Verification only.** covarray can't construct arrays yet, and `verify`
   ignores a `Spec`'s forbidden tuples and seed rows.
 - **Verification is exhaustive,** so its time grows with the number of column
-  combinations, C(k, t). [data/README.md](data/README.md) has timings: about 5 s
-  for 2,000 binary columns at t=3, but 144 s for 909 columns at t=4.
+  combinations, C(k, t). [data/README.md](data/README.md) has timings: about 4 s
+  for 2,000 binary columns at t=3, but 112 s for 909 columns at t=4.
 - **Very large problems are refused:** more than 2^63 column combinations or value
   tuples is an error. Below that, a strength with a huge number of value tuples
   per combination (40 binary columns at t=40, say) can still run out of memory.
@@ -176,14 +175,14 @@ Architecture decisions and file-format specs live under `docs/`:
   bindings, CLI, and future services all live in this one repository.
 - [ADR-002: Toolchain and dependency policy](docs/adr/0002-toolchain-and-dependency-policy.md) —
   compilers, build system, and how a new C++ dependency gets added.
-- [ADR-003: Errors as values](docs/adr/0003-errors-as-values.md) — why no
-  covarray API throws.
+- [ADR-003: Errors as values](docs/adr/0003-errors-as-values.md) — why
+  functions that can fail on their input return an error instead of throwing.
 - [Core types](docs/design/core-types.md) — `Error`, `Spec`, and
   `CoveringArray`'s storage layout and ownership rules.
 - [Logging](docs/design/logging.md) — the log sink interface, what logging
   costs when off, and the CLI and spdlog sinks.
 - [Covering array text file format](docs/design/ca-file-format.md) — the
-  `.txt`/`.csv` grammar, comments, and wildcard conventions.
+  `.txt` grammar, comments, and wildcard conventions.
 - [Covering array binary file format](docs/design/ca-binary-format.md) —
   the versioned `.bin` layout.
 - [Performance](docs/performance.md) — how to profile the verifier with

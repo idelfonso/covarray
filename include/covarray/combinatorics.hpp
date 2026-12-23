@@ -149,9 +149,8 @@ void for_each_combination(std::size_t n, std::size_t t, F&& fn) {
 
 // Mixed-radix encoding of a value tuple, one digit per column, each with
 // its own radix (`levels[i]`, i.e. that column's symbol count). This is the
-// addressing scheme the index verifier (Tue Nov 24, "v^t bitset per
-// t-set") uses, generalized to mixed levels since `Spec::levels()` is
-// already per-column rather than a single shared `v`.
+// addressing scheme the verifiers' per-t-set bitsets use, generalized to mixed levels since
+// `Spec::levels()` is already per-column rather than a single shared `v`.
 
 /// `values[i] < levels[i]` for every `i`. Most significant digit first
 /// (`values[0]`), matching a t-set's column order.

@@ -33,7 +33,7 @@ practice):
 | Instance | t-subsets | Tuples per subset |
 | --- | --- | --- |
 | `t4_v2_k70_N111` (IPOG-F) | 916,895 | 16 |
-| `t3_v2_k226_N55` (IPOG-F) | 1,882,300 | 8 |
+| `t3_v2_k226_N55` (IPOG-F) | 1,898,400 | 8 |
 | `t5_v2_k60_N277` (IPOG-F) | 5,461,512 | 32 |
 | `t6_v2_k15_N276` (IPOG-F) | 5,005 | 64 (one full word) |
 | `t3_v3_k23_N95` (IPOG-F) | 1,771 | 27 |
@@ -55,7 +55,8 @@ count (`threads:auto`) and at 1, 2, 4, ... threads up to the hardware
 thread count, all with the automatic kernel choice. `fast-rows/`,
 `fast-bitsets/`, `index-rows/` and `index-bitsets/` force one kernel
 (through `covarray/detail/verify_kernel.hpp`), on one thread and on every
-hardware thread. Times are wall clock; `subsets/s` is t-subsets checked
+hardware thread; `fast-bitsets-scalar/` and `index-bitsets-scalar/` are the
+bitset kernel without AVX2 (added after the results below were recorded). Times are wall clock; `subsets/s` is t-subsets checked
 per second.
 
 ## Results

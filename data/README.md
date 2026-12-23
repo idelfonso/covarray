@@ -7,8 +7,8 @@ against real-world files.
 
 Thirty-six covering arrays downloaded from NIST's public IPOG-F results
 repository (https://math.nist.gov/coveringarrays/ipof/ipof-results.html),
-ranging from small (k=3, N=4) to large (k=2000, N=809) across several
-strengths (t=2..6) and alphabet sizes (v=2..4). Files are named
+with 3 to 2,000 columns and 4 to 809 rows, across several strengths
+(t=2..6) and alphabet sizes (v=2..4). Files are named
 `t<t>_v<v>_k<k>_N<N>.txt`.
 
 Six of them are the largest array NIST lists for each strength t=2..6
@@ -18,12 +18,12 @@ with v=2, and for t=2 with v=3 (the last row of each
 
 | File | t-subsets | `verify` time |
 | --- | ---: | ---: |
-| `t2_v2_k2000_N21.txt` | 1,999,000 | 0.015 s |
-| `t3_v2_k2000_N80.txt` | 1,331,334,000 | 5.0 s |
-| `t4_v2_k909_N226.txt` | 28,260,118,251 | 144 s |
-| `t5_v2_k191_N412.txt` | 2,009,402,703 | 15.8 s |
-| `t6_v2_k86_N809.txt` | 470,155,077 | 7.1 s |
-| `t2_v3_k2000_N46.txt` | 1,999,000 | 0.015 s |
+| `t2_v2_k2000_N21.txt` | 1,999,000 | 0.011 s |
+| `t3_v2_k2000_N80.txt` | 1,331,334,000 | 3.9 s |
+| `t4_v2_k909_N226.txt` | 28,260,118,251 | 112 s |
+| `t5_v2_k191_N412.txt` | 2,009,402,703 | 12.3 s |
+| `t6_v2_k86_N809.txt` | 470,155,077 | 5.8 s |
+| `t2_v3_k2000_N46.txt` | 1,999,000 | 0.013 s |
 
 The largest v=3 arrays for t=3..6 (690 KB to 1.2 MB each) are left out:
 they exceed the repository's 500 KB file-size limit (the
@@ -70,4 +70,4 @@ Each row says that a CA(N; t, k, v) is known, where `k` is the largest number
 of columns reached with `N` rows, and `source` names the construction that
 achieves it. So `N` is an upper bound on CAN(t, k', v) for every k' up to
 that row's `k`. Rows are sorted by increasing `k` (and `N`), and run up to
-k=20000.
+k=20000 for t=2 and k=10000 for the other strengths.

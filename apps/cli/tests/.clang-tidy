@@ -1,0 +1,15 @@
+---
+# On top of the root configuration, for tests only:
+# - unchecked-optional-access doesn't understand gtest's ASSERT_TRUE.
+# - fixed random seeds keep failures reproducible.
+# - gtest's macros inflate cognitive complexity, and file-level test data
+#   that throws would just fail the test run.
+InheritParentConfig: true
+Checks: >
+  -bugprone-random-generator-seed,
+  -bugprone-throwing-static-initialization,
+  -bugprone-unchecked-optional-access,
+  -cert-err58-cpp,
+  -cert-msc32-c,
+  -cert-msc51-cpp,
+  -readability-function-cognitive-complexity

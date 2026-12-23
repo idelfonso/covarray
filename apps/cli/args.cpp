@@ -163,6 +163,7 @@ constexpr std::string_view info_synopsis = "covarray info <file> [--log-level LE
 // and `-o,--missing-tuples FILE`. `is_verify_subcommand` gates all of them at
 // once rather than needing a flag per option, since they're all
 // verify-only. `--log-level LEVEL` is accepted by both subcommands.
+// NOLINTNEXTLINE(readability-function-cognitive-complexity): one branch per option
 [[nodiscard]] auto parse_subcommand_args(
     Subcommand command, std::string_view subcommand_name, std::string_view help_text,
     const std::vector<std::string>& rest, bool is_verify_subcommand

@@ -24,7 +24,7 @@
 // so the library still runs on x86-64 CPUs without AVX2, and still builds
 // elsewhere (where the scalar path is the only one).
 #if (defined(__x86_64__) || defined(__i386__)) && (defined(__GNUC__) || defined(__clang__))
-#define COVARRAY_HAVE_AVX2_KERNEL 1
+#define COVARRAY_HAVE_AVX2_KERNEL 1 // NOLINT(cppcoreguidelines-macro-usage): used in #if
 #include <immintrin.h>
 #else
 #define COVARRAY_HAVE_AVX2_KERNEL 0
@@ -243,6 +243,7 @@ auto prepare_weights(SubsetScratch& scratch) -> void {
 // "full" with a single compare; larger ones use a word array and count
 // newly set bits.
 template <bool StopWhenFull>
+// NOLINTNEXTLINE(readability-function-cognitive-complexity): two plain loops
 auto mark_covered(
     const CoveringArray& array, std::span<const std::size_t> columns, std::uint64_t total,
     SubsetScratch& scratch
@@ -396,8 +397,11 @@ intersects_avx2(const std::uint64_t* a, const std::uint64_t* b, std::size_t word
     -> bool {
     static_assert(bitset_block * sizeof(std::uint64_t) == sizeof(__m256i));
     for (std::size_t w = 0; w < words; w += bitset_block) {
+        // The intrinsics take __m256i pointers.
+        // NOLINTBEGIN(cppcoreguidelines-pro-type-reinterpret-cast)
         const auto va = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(a + w));
         const auto vb = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(b + w));
+        // NOLINTEND(cppcoreguidelines-pro-type-reinterpret-cast)
         if (_mm256_testz_si256(va, vb) == 0) {
             return true;
         }
@@ -406,7 +410,7 @@ intersects_avx2(const std::uint64_t* a, const std::uint64_t* b, std::size_t word
 }
 
 [[nodiscard]] auto cpu_has_avx2() noexcept -> bool {
-    static const bool has_avx2 = __builtin_cpu_supports("avx2") != 0;
+    static const bool has_avx2 = static_cast<int>(__builtin_cpu_supports("avx2")) != 0;
     return has_avx2;
 }
 #else
@@ -726,7 +730,7 @@ constexpr std::uint64_t chunks_per_thread = 16;
 // kernel time, against tens of microseconds to start and join a thread.
 // Measured (bench/): the 1,771-subset, 95-row `t3_v3_k23_N95` (~170k
 // projections) ran faster sequentially than on any number of threads.
-constexpr std::uint64_t min_auto_work_per_thread = std::uint64_t{1} << 18;
+constexpr std::uint64_t min_auto_work_per_thread = std::uint64_t{1} << 18U;
 
 [[nodiscard]] auto resolve_threads(unsigned threads, std::uint64_t total_subsets, std::size_t rows)
     -> unsigned {

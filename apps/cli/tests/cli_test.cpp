@@ -10,6 +10,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "args.hpp"
 #include "commands.hpp"
@@ -38,7 +39,9 @@ class TempFile {
     }
 
     TempFile(const TempFile&) = delete;
+    TempFile(TempFile&&) = delete;
     auto operator=(const TempFile&) -> TempFile& = delete;
+    auto operator=(TempFile&&) -> TempFile& = delete;
 
     [[nodiscard]] auto path() const -> std::string {
         return path_.string();
@@ -339,10 +342,17 @@ TEST(CliArgs, TopLevelHelpFlagPrintsHelpWithoutRequiringASubcommand) {
 TEST(CliArgs, TopLevelUsageListsEverySubcommandOption) {
     // With no arguments too: that's a usage error, but prints the same text.
     for (const auto& outcome : {parse_args({"--help"}), parse_args({})}) {
-        for (const std::string_view option :
-             {"-t,--strength N", "--fast", "--index", "--reference", "-j,--threads N",
-              "-o,--missing-tuples FILE", "--log-level LEVEL", "covarray info <file>",
-              "--version"}) {
+        for (const std::string_view option : {
+                 "-t,--strength N",
+                 "--fast",
+                 "--index",
+                 "--reference",
+                 "-j,--threads N",
+                 "-o,--missing-tuples FILE",
+                 "--log-level LEVEL",
+                 "covarray info <file>",
+                 "--version",
+             }) {
             EXPECT_NE(outcome.text.find(option), std::string::npos) << option;
         }
     }
@@ -466,7 +476,7 @@ TEST(CliArgs, VerifyHelpFlagPrintsHelpInsteadOfParsing) {
 }
 
 TEST(CliArgs, VerifyParsesEachMethodFlag) {
-    const std::pair<std::string, VerifyMethod> cases[] = {
+    const std::vector<std::pair<std::string, VerifyMethod>> cases{
         {"--fast", VerifyMethod::fast},
         {"--index", VerifyMethod::index},
         {"--reference", VerifyMethod::reference},

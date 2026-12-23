@@ -31,7 +31,7 @@ namespace {
 [[nodiscard]] auto make_fully_covered_array() -> CoveringArray {
     CoveringArray array(4, 3);
     const std::array<std::array<std::uint8_t, 3>, 4> rows{
-        {{0, 0, 0}, {0, 1, 1}, {1, 0, 1}, {1, 1, 0}}
+        {{0, 0, 0}, {0, 1, 1}, {1, 0, 1}, {1, 1, 0}},
     };
     for (std::size_t r = 0; r < 4; ++r) {
         for (std::size_t c = 0; c < 3; ++c) {
@@ -59,7 +59,7 @@ namespace {
     const std::vector<MissingTuple>& missing, std::vector<std::size_t> columns,
     std::vector<std::uint8_t> values
 ) -> bool {
-    return std::ranges::any_of(missing, [&](const MissingTuple& tuple) {
+    return std::ranges::any_of(missing, [&](const MissingTuple& tuple) -> bool {
         return tuple.columns == columns && tuple.values == values;
     });
 }
@@ -112,7 +112,7 @@ void expect_same_result(const VerificationResult& a, const VerificationResult& b
 [[nodiscard]] auto make_array_with_a_wildcard_column() -> CoveringArray {
     CoveringArray array(4, 3);
     const std::array<std::array<std::uint8_t, 3>, 4> rows{
-        {{0, 0, 2}, {0, 1, 2}, {1, 0, 2}, {1, 1, 2}}
+        {{0, 0, 2}, {0, 1, 2}, {1, 0, 2}, {1, 1, 2}},
     };
     for (std::size_t r = 0; r < 4; ++r) {
         for (std::size_t c = 0; c < 3; ++c) {
@@ -302,7 +302,7 @@ namespace {
         for (std::size_t c = 0; c < k; ++c) {
             row[c] = static_cast<std::uint8_t>((bits >> (k - 1 - c)) & 1U);
         }
-        const bool in_a_hole = std::ranges::any_of(holes, [&](const auto& hole) {
+        const bool in_a_hole = std::ranges::any_of(holes, [&](const auto& hole) -> bool {
             const auto& [columns, values] = hole;
             for (std::size_t i = 0; i < columns.size(); ++i) {
                 if (row[columns[i]] != values[i]) {
@@ -406,7 +406,9 @@ TEST(VerifyParallel, FastReportsOneOfSeveralFailingSubsetsWithItsOwnMissingTuple
     // Holes at the first, a middle and the last subset: any of the three
     // may be reported, but always with that hole's own missing tuple.
     const std::vector<std::pair<std::vector<std::size_t>, std::vector<std::uint8_t>>> holes{
-        {{0, 1, 2}, {1, 1, 0}}, {{2, 5, 8}, {1, 1, 1}}, {{7, 8, 9}, {0, 0, 0}}
+        {{0, 1, 2}, {1, 1, 0}},
+        {{2, 5, 8}, {1, 1, 1}},
+        {{7, 8, 9}, {0, 0, 0}},
     };
     const auto array = make_binary_factorial_with_holes(10, holes);
     const auto spec = Spec::create(3, std::vector<std::uint8_t>(10, 2));
@@ -416,7 +418,7 @@ TEST(VerifyParallel, FastReportsOneOfSeveralFailingSubsetsWithItsOwnMissingTuple
             SCOPED_TRACE(std::format("repeat={} threads={}", repeat, threads));
             const auto result = verify_fast_parallel(array, *spec, threads).value();
             ASSERT_FALSE(result.is_covering());
-            EXPECT_TRUE(std::ranges::any_of(holes, [&](const auto& hole) {
+            EXPECT_TRUE(std::ranges::any_of(holes, [&](const auto& hole) -> bool {
                 return hole.first == result.first_missing->columns &&
                        hole.second == result.first_missing->values;
             }));
@@ -492,8 +494,10 @@ namespace {
 }
 
 constexpr std::array<detail::SubsetKernel, 4> kernels{
-    detail::SubsetKernel::automatic, detail::SubsetKernel::rows, detail::SubsetKernel::bitsets,
-    detail::SubsetKernel::bitsets_scalar
+    detail::SubsetKernel::automatic,
+    detail::SubsetKernel::rows,
+    detail::SubsetKernel::bitsets,
+    detail::SubsetKernel::bitsets_scalar,
 };
 
 constexpr std::array<unsigned, 3> kernel_thread_counts{1, 0, 4};
@@ -608,9 +612,11 @@ class MessageCapturingSink final : public LogSink {
 [[nodiscard]] auto
 count_starting_with(const std::vector<std::string>& messages, std::string_view prefix)
     -> std::size_t {
-    return static_cast<std::size_t>(std::ranges::count_if(messages, [&](const std::string& m) {
-        return m.starts_with(prefix);
-    }));
+    return static_cast<std::size_t>(
+        std::ranges::count_if(messages, [&](const std::string& m) -> bool {
+            return m.starts_with(prefix);
+        })
+    );
 }
 
 } // namespace
@@ -729,7 +735,7 @@ TEST(VerifyCombination, AgreesWithIndexOnEveryCombinationOfRandomInstances) {
         VerificationResult combined{.total_tuples = 0, .missing = {}};
         for_each_combination(
             instance.array.columns(), instance.spec.strength(),
-            [&](std::span<const std::size_t> columns) {
+            [&](std::span<const std::size_t> columns) -> void {
                 auto result = verify_combination(instance.array, instance.spec, columns);
                 ASSERT_TRUE(result.has_value());
                 combined.total_tuples += result->total_tuples;

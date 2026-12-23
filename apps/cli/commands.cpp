@@ -99,13 +99,13 @@ auto run_verify(const std::string& path, const VerifyOptions& options) -> Comman
             return cannot_verify(result.error());
         }
         std::string message = std::format("{}\n", *spec);
-        if (result->is_covering()) {
+        const auto& missing = result->first_missing;
+        if (!missing.has_value()) {
             message += "fully covering (fast check)\n";
             return {.code = ExitCode::success, .message = std::move(message)};
         }
         message += std::format(
-            "not covering (fast check); found missing: {}\n",
-            format_missing_tuple(*result->first_missing)
+            "not covering (fast check); found missing: {}\n", format_missing_tuple(*missing)
         );
         return {.code = ExitCode::not_covering, .message = std::move(message)};
     }

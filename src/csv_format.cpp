@@ -35,10 +35,10 @@ struct Field {
         const auto trim_start = raw.find_first_not_of(" \t");
         if (trim_start != std::string_view::npos) {
             const auto trim_end = raw.find_last_not_of(" \t");
-            fields.push_back(
-                {.column = start + trim_start + 1,
-                 .text = raw.substr(trim_start, trim_end - trim_start + 1)}
-            );
+            fields.push_back({
+                .column = start + trim_start + 1,
+                .text = raw.substr(trim_start, trim_end - trim_start + 1),
+            });
         } else {
             fields.push_back({.column = start + 1, .text = raw.substr(0, 0)});
         }

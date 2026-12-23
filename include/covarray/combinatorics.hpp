@@ -131,7 +131,10 @@ next_combination(std::span<std::size_t> combination, std::size_t n) noexcept -> 
 
 /// Calls `fn(combination)` once for every t-combination of `{0, ..., n-1}`,
 /// in lexicographic order, starting from `{0, 1, ..., t-1}`.
-template <typename F> void for_each_combination(std::size_t n, std::size_t t, F&& fn) {
+template <typename F>
+// `fn` is called many times, so it's never forwarded (moved from).
+// NOLINTNEXTLINE(cppcoreguidelines-missing-std-forward)
+void for_each_combination(std::size_t n, std::size_t t, F&& fn) {
     if (t > n) {
         return;
     }

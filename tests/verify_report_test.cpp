@@ -19,7 +19,7 @@ namespace {
 [[nodiscard]] auto make_fully_covered_array() -> CoveringArray {
     CoveringArray array(4, 3);
     const std::array<std::array<std::uint8_t, 3>, 4> rows{
-        {{0, 0, 0}, {0, 1, 1}, {1, 0, 1}, {1, 1, 0}}
+        {{0, 0, 0}, {0, 1, 1}, {1, 0, 1}, {1, 1, 0}},
     };
     for (std::size_t r = 0; r < 4; ++r) {
         for (std::size_t c = 0; c < 3; ++c) {

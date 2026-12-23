@@ -42,13 +42,13 @@ TEST(CoveringArray, AtMatchesElementAccess) {
 TEST(CoveringArray, AtThrowsOnOutOfRangeRow) {
     CoveringArray ca(2, 3);
     EXPECT_THROW(ca.at(2, 0), std::out_of_range);
-    EXPECT_THROW(std::as_const(ca).at(2, 0), std::out_of_range);
+    EXPECT_THROW(static_cast<void>(std::as_const(ca).at(2, 0)), std::out_of_range);
 }
 
 TEST(CoveringArray, AtThrowsOnOutOfRangeColumn) {
     CoveringArray ca(2, 3);
     EXPECT_THROW(ca.at(0, 3), std::out_of_range);
-    EXPECT_THROW(std::as_const(ca).at(0, 3), std::out_of_range);
+    EXPECT_THROW(static_cast<void>(std::as_const(ca).at(0, 3)), std::out_of_range);
 }
 
 TEST(CoveringArray, SupportsSymbolsNear255) {

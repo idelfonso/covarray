@@ -1,4 +1,10 @@
 ---
+# Turned off:
+# - magic numbers and short names: v, k, t, N are this domain's own terms.
+# - pro-bounds-*: they flag every `x[i]`, and indexing is what this code
+#   does. The sanitizer and libstdc++-assertion builds check bounds instead.
+# - easily-swappable-parameters: (n, t), (rows, columns) are unavoidable.
+# - avoid-do-while, avoid-const-or-ref-data-members: used deliberately.
 Checks: >
   bugprone-*,
   cert-*,
@@ -7,9 +13,15 @@ Checks: >
   modernize-*,
   performance-*,
   readability-*,
+  -bugprone-easily-swappable-parameters,
+  -cppcoreguidelines-avoid-const-or-ref-data-members,
+  -cppcoreguidelines-avoid-do-while,
   -cppcoreguidelines-avoid-magic-numbers,
+  -cppcoreguidelines-pro-bounds-avoid-unchecked-container-access,
+  -cppcoreguidelines-pro-bounds-constant-array-index,
+  -cppcoreguidelines-pro-bounds-pointer-arithmetic,
   -readability-magic-numbers,
   -readability-identifier-length
-WarningsAsErrors: ''
+WarningsAsErrors: '*'
 HeaderFilterRegex: '^.*/(include|src|tests|apps)/.*'
 FormatStyle: file

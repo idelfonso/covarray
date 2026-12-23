@@ -5,7 +5,7 @@ All notable changes to covarray are listed here. The format follows
 [Semantic Versioning](https://semver.org/spec/v2.0.0.html): before 1.0, a minor
 release may break the API.
 
-## [0.1.0] - Unreleased
+## [0.1.0] - 2026-12-23
 
 The first release: a C++23 library and a command-line tool for verifying
 covering arrays.

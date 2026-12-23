@@ -47,6 +47,16 @@ on which compiler CMake's default search resolves to on your system.
 Short, imperative subject line. Explain *why* in the body when it isn't
 obvious from the diff.
 
+## Releasing
+
+1. Set the version in `CMakeLists.txt` and `vcpkg.json`, and the release date in
+   `CHANGELOG.md`.
+2. The pull request runs `release.yml` as a dry run: it builds, packages and
+   smoke-tests the CLI on every platform, without publishing.
+3. After merging, tag the commit on `main` and push the tag
+   (`git tag -a v0.1.0 -m "covarray 0.1.0" && git push origin v0.1.0`). The same
+   workflow then publishes the GitHub Release.
+
 ## Architecture decisions
 
 Non-obvious or hard-to-reverse technical decisions are recorded as ADRs

@@ -8,8 +8,10 @@ designs behind pairwise and t-way software testing. The core is written in moder
 C++23, with a Python package on top, a command-line tool and, later, a
 network API.
 
-> **Status: early development.** The CLI's `verify`/`info` subcommands are usable
-> (see Usage below); most of the library and roadmap items are still being built.
+> **Status: early development.** Verifying covering arrays works, from the CLI and
+> from C++ (see [Known limitations](#known-limitations)). Constructing them, the
+> Python package and the rest of the [roadmap](#roadmap) are still to come, and the
+> API may change between minor versions before 1.0.
 
 ## Goals
 
@@ -25,14 +27,16 @@ network API.
 
 ## Usage
 
-Build the CLI with the `dev` preset:
+Each [release](https://github.com/idelfonso/covarray/releases) has CLI binaries for
+Linux (x86-64, glibc 2.38 or newer), macOS 14 or newer (Arm) and Windows (x86-64).
+To build it yourself instead:
 
 ```bash
-cmake --preset dev
-cmake --build build/dev --target covarray_cli
+cmake --preset release
+cmake --build --preset release --target covarray_cli
 ```
 
-This produces `build/dev/apps/cli/covarray`.
+This produces `build/release/apps/cli/covarray`.
 
 `covarray verify` checks a covering array file against its own declared
 strength, or an override. By default it runs a fail-fast check that stops
@@ -109,6 +113,22 @@ come from `find_package` (vcpkg, say).
 [examples/](examples/) has a small program built all three ways; CI
 builds each against the commit under test.
 
+## Known limitations
+
+- **Verification only.** covarray can't construct arrays yet, and `verify`
+  ignores a `Spec`'s forbidden tuples and seed rows.
+- **Verification is exhaustive,** so its time grows with the number of column
+  combinations, C(k, t). [data/README.md](data/README.md) has timings: about 5 s
+  for 2,000 binary columns at t=3, but 144 s for 909 columns at t=4.
+- **Very large problems are refused:** more than 2^63 column combinations or value
+  tuples is an error. Below that, a strength with a huge number of value tuples
+  per combination (40 binary columns at t=40, say) can still run out of memory.
+- **At most 255 values per column,** since a cell is one byte.
+- **Recent toolchains only.** CI builds with GCC 16, Clang 23, and the latest MSVC
+  and AppleClang on GitHub's runners; older compilers may lack the C++23 features
+  covarray uses. The fastest verification kernel needs an x86-64 CPU with AVX2 and
+  GCC or Clang; elsewhere a slower portable one is used.
+
 ## Roadmap
 
 | Phase | Target release | Focus |
@@ -131,7 +151,8 @@ and the [milestones](https://github.com/idelfonso/covarray/milestones).
 
 The project is developed in a VS Code dev container (see `.devcontainer/`), which
 provides GCC 16, Clang 23, CMake, Ninja and the rest of the toolchain. Build and
-test instructions will be added here as soon as the first code lands.
+test instructions are in [CONTRIBUTING.md](CONTRIBUTING.md), and changes are listed in
+the [changelog](CHANGELOG.md).
 
 ## Documentation
 

@@ -4,7 +4,29 @@
 
 #include <gtest/gtest.h>
 
+#include <cstddef>
+#include <cstdint>
+#include <string>
+#include <vector>
+
 namespace covarray {
+
+namespace {
+
+/// A version-1 header with strength 2 and any `rows`/`columns`, including
+/// sizes no real array could have.
+auto header_with_size(std::uint64_t rows, std::uint64_t columns) -> std::string {
+    std::string bytes{"CVAR\x01"};
+    for (const auto field : {rows, columns}) {
+        for (unsigned shift = 0; shift < 64; shift += 8) {
+            bytes.push_back(static_cast<char>((field >> shift) & 0xFFU));
+        }
+    }
+    bytes.append({2, 0, 0, 0});
+    return bytes;
+}
+
+} // namespace
 
 TEST(BinaryFormat, UniformRoundTrip) {
     auto spec = Spec::create(2, {3, 3, 3});
@@ -126,6 +148,29 @@ TEST(BinaryFormat, TruncatedBodyIsRejected) {
     auto parsed = read_binary_format(bytes);
     ASSERT_FALSE(parsed.has_value());
     EXPECT_EQ(parsed.error().code, ErrorCode::malformed_parameter_line);
+}
+
+// In the next two tests, 25 + k + N*k wraps around uint64_t to exactly the
+// file's real size.
+TEST(BinaryFormat, OverflowingColumnCountIsRejected) {
+    auto parsed = read_binary_format(header_with_size(1, std::uint64_t{1} << 63U));
+    ASSERT_FALSE(parsed.has_value());
+    EXPECT_EQ(parsed.error().code, ErrorCode::malformed_parameter_line);
+}
+
+TEST(BinaryFormat, OverflowingRowCountIsRejected) {
+    const auto bytes = header_with_size(std::uint64_t{1} << 63U, 2) + "\x02\x02";
+    auto parsed = read_binary_format(bytes);
+    ASSERT_FALSE(parsed.has_value());
+    EXPECT_EQ(parsed.error().code, ErrorCode::malformed_parameter_line);
+}
+
+// N*k is 0 here, so the size is right for any N; reading must not loop over
+// all N empty rows.
+TEST(BinaryFormat, ZeroColumnsWithHugeRowCountIsRejected) {
+    auto parsed = read_binary_format(header_with_size(~std::uint64_t{0}, 0));
+    ASSERT_FALSE(parsed.has_value());
+    EXPECT_EQ(parsed.error().code, ErrorCode::empty_columns);
 }
 
 TEST(BinaryFormat, OutOfRangeSymbolIsRejected) {

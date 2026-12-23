@@ -93,7 +93,8 @@ struct HeaderLine {
 // Parses `N,k,<level-spec>,t`, expanding the level-spec (one or more
 // `v^c` fields) into one level value per column. Error messages cite
 // `line`'s real file line number (1-indexed), not a logical row index.
-[[nodiscard]] auto parse_header_line(const Line& line) -> std::expected<HeaderLine, Error> {
+[[nodiscard]] auto parse_header_line(const Line& line, std::size_t file_size)
+    -> std::expected<HeaderLine, Error> {
     const auto fields = split_csv(line.text);
     if (fields.size() < 4) {
         return malformed(
@@ -134,7 +135,7 @@ struct HeaderLine {
     for (const auto& field : std::span<const Field>(fields).subspan(2, fields.size() - 3)) {
         spec_tokens.push_back(field.text);
     }
-    auto levels = parse_level_spec_tokens(spec_tokens, *columns);
+    auto levels = parse_level_spec_tokens(spec_tokens, *columns, file_size);
     if (!levels) {
         return std::unexpected(levels.error());
     }
@@ -158,7 +159,7 @@ auto read_csv_format(std::string_view text) -> std::expected<ParsedCoveringArray
         return malformed("file has no header line");
     }
 
-    auto header = parse_header_line(lines.front());
+    auto header = parse_header_line(lines.front(), text.size());
     if (!header) {
         return std::unexpected(header.error());
     }

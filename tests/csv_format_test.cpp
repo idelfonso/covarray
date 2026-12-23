@@ -152,4 +152,19 @@ TEST(CsvFormat, InvalidSymbolErrorCitesTheFieldsColumn) {
     EXPECT_NE(parsed.error().message.find("column 4"), std::string::npos) << parsed.error().message;
 }
 
+// The level spec agrees with the declared column count here, but no file
+// this small can have that many columns.
+TEST(CsvFormat, HugeColumnCountIsRejectedWithoutHugeAllocation) {
+    auto parsed = read_csv_format("0,399999999999993,2^399999999999993,2\n");
+    ASSERT_FALSE(parsed.has_value());
+    EXPECT_EQ(parsed.error().code, ErrorCode::malformed_parameter_line);
+}
+
+TEST(CsvFormat, FileWithoutRowsMayHaveMoreColumnsThanBytes) {
+    auto parsed = read_csv_format("0,100,2^100,2\n");
+    ASSERT_TRUE(parsed.has_value());
+    EXPECT_EQ(parsed->array.rows(), 0U);
+    EXPECT_EQ(parsed->array.columns(), 100U);
+}
+
 } // namespace covarray

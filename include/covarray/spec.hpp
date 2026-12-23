@@ -12,14 +12,14 @@ namespace covarray {
 
 /// A set of columns that must never simultaneously take a given set of
 /// values. `columns` and `values` have the same size; `values[i]` is the
-/// forbidden value for `columns[i]`. Example: if column 0 is "OS" (0 =
+/// forbidden value for `columns[i]`, a 0-based column index. Example: if column 0 is "OS" (0 =
 /// Linux, 1 = Windows, 2 = macOS) and column 2 is "browser" (0 = Chrome,
 /// 1 = Firefox, 2 = Safari), `{.columns = {0, 2}, .values = {0, 2}}`
 /// forbids any row with OS = Linux and browser = Safari at the same time,
 /// since Safari doesn't run on Linux (every other OS/browser pairing is
 /// still allowed, including Safari on macOS and Chrome on Linux).
 struct ForbiddenTuple {
-    std::vector<std::uint8_t> columns;
+    std::vector<std::size_t> columns;
     std::vector<std::uint8_t> values;
 };
 

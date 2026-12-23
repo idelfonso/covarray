@@ -64,9 +64,10 @@ covarray info data/ipogf/t3_v2_k6_N14.txt
 
 Supported file formats are `.txt`, `.csv`, `.json` and `.bin`, dispatched
 by extension (see `docs/design/ca-file-format.md` for the text format).
-Exit codes: `0` fully covering, `1` not covering, `2` usage error, `3`
-file/parse error. Run `covarray <subcommand> --help` for the full option
-list, and `covarray --version` for the version.
+Exit codes: `0` fully covering, `1` not covering, `2` usage error or an
+array too large to verify, `3` file/parse error. Run
+`covarray <subcommand> --help` for the full option list, and
+`covarray --version` for the version.
 
 Both subcommands accept `--log-level LEVEL` (`trace`, `debug`, `info`,
 `warn`, `error` or `off`, the default) to log to stderr, e.g. each

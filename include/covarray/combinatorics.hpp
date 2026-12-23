@@ -3,24 +3,51 @@
 #include <algorithm>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
+#include <numeric>
+#include <optional>
 #include <span>
 #include <vector>
 
 namespace covarray {
 
+/// The number of k-combinations of n elements, or `std::nullopt` if it
+/// doesn't fit in 64 bits.
+///
 /// Multiplicative formula: result stays an exact integer after each step,
 /// so this avoids the overflow a naive n!/(k!(n-k)!) would hit much sooner.
-[[nodiscard]] constexpr auto binomial(unsigned n, unsigned k) noexcept -> std::uint64_t {
+[[nodiscard]] constexpr auto checked_binomial(std::uint64_t n, std::uint64_t k) noexcept
+    -> std::optional<std::uint64_t> {
     if (k > n) {
         return 0;
     }
     k = std::min(k, n - k);
 
+    constexpr auto max = std::numeric_limits<std::uint64_t>::max();
     std::uint64_t result = 1;
-    for (unsigned i = 0; i < k; ++i) {
-        result = result * (n - i) / (i + 1);
+    for (std::uint64_t i = 0; i < k; ++i) {
+        auto factor = n - i;
+        auto divisor = i + 1;
+        if (result > max / factor) {
+            // The product overflows, but the quotient may still fit: divide
+            // first. What's left of `divisor` divides `factor`, since the
+            // quotient is an integer.
+            const auto common = std::gcd(result, divisor);
+            result /= common;
+            factor /= divisor / common;
+            divisor = 1;
+            if (result > max / factor) {
+                return std::nullopt; // later steps only make it larger
+            }
+        }
+        result = result * factor / divisor;
     }
     return result;
+}
+
+/// `checked_binomial`, or the largest `std::uint64_t` if it doesn't fit.
+[[nodiscard]] constexpr auto binomial(std::uint64_t n, std::uint64_t k) noexcept -> std::uint64_t {
+    return checked_binomial(n, k).value_or(std::numeric_limits<std::uint64_t>::max());
 }
 
 // A bijection between t-combinations of `{0, ..., n-1}` (strictly
@@ -47,7 +74,7 @@ rank_combination(std::span<const std::size_t> combination, std::size_t n) noexce
         // it is combination[i-1]+1 except for i=0
         std::size_t j = (i > 0) ? combination[i - 1] + 1 : 0;
         for (; j < combination[i]; ++j) {
-            rank += binomial(static_cast<unsigned>(n - j - 1), static_cast<unsigned>(t - i - 1));
+            rank += binomial(n - j - 1, t - i - 1);
         }
     }
 
@@ -64,8 +91,7 @@ rank_combination(std::span<const std::size_t> combination, std::size_t n) noexce
         // Greedily grow `j` until fixing combination[i] = j leaves exactly
         // `rank` combinations before it among those sharing this prefix.
         for (;;) {
-            const auto count =
-                binomial(static_cast<unsigned>(n - 1 - j), static_cast<unsigned>(t - 1 - i));
+            const auto count = binomial(n - 1 - j, t - 1 - i);
             if (rank < count) {
                 combination[i] = j;
                 ++j;

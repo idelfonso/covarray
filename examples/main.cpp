@@ -28,6 +28,10 @@ auto main() -> int {
         return 1;
     }
     const auto result = covarray::verify_fast(parsed->array, parsed->spec);
-    std::printf("covering: %s\n", result.is_covering() ? "yes" : "no");
-    return result.is_covering() ? 0 : 1;
+    if (!result) {
+        std::printf("cannot verify: %s\n", result.error().message.c_str());
+        return 1;
+    }
+    std::printf("covering: %s\n", result->is_covering() ? "yes" : "no");
+    return result->is_covering() ? 0 : 1;
 }

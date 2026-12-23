@@ -283,6 +283,21 @@ TEST(CliCommands, VerifyWritesMissingTuplesWithTheReferenceVerifier) {
     std::filesystem::remove(report_path, ignored);
 }
 
+TEST(CliCommands, VerifyRejectsAnArrayTooLargeToVerify) {
+    std::string row = "0";
+    for (int column = 1; column < 64; ++column) {
+        row += " 0";
+    }
+    const TempFile file("txt", "1 64 2^64 64\n" + row + "\n");
+    for (const auto method : {VerifyMethod::fast, VerifyMethod::index, VerifyMethod::reference}) {
+        VerifyOptions options;
+        options.method = method;
+        const auto result = run_verify(file.path(), options);
+        EXPECT_EQ(result.code, ExitCode::usage_error);
+        EXPECT_NE(result.message.find("too many"), std::string::npos);
+    }
+}
+
 TEST(CliCommands, VerifyRejectsCombiningFastWithMissingTuplesOutput) {
     const TempFile file("txt", fully_covered_text);
     VerifyOptions options;

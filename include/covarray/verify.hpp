@@ -42,6 +42,11 @@ struct VerificationResult {
     }
 };
 
+// Every verifier returns an `Error` (`ErrorCode::too_large_to_verify`)
+// rather than a wrong answer when a count it depends on is more than 2^63:
+// the t-subsets of columns, the value tuples of one t-subset, or, for the
+// ones that report `total_tuples`, the value tuples of all of them.
+
 /// Deliberately naive: for every t-subset of `array`'s columns and every
 /// value tuple those columns' levels allow, linearly scans every row for a
 /// literal match. No indexing, no cleverness — slow, but obviously
@@ -50,7 +55,7 @@ struct VerificationResult {
 /// caller bug, not untrusted input per ADR-003): `array.columns() ==
 /// spec.columns()`.
 [[nodiscard]] auto verify_reference(const CoveringArray& array, const Spec& spec)
-    -> VerificationResult;
+    -> std::expected<VerificationResult, Error>;
 
 /// Lists every missing tuple, in the same order as `verify_reference`. Each
 /// t-subset is checked with whichever of two kernels is expected to be
@@ -70,7 +75,8 @@ struct VerificationResult {
 ///
 /// `verify_index_parallel` splits the work across threads. Same
 /// precondition as `verify_reference`.
-[[nodiscard]] auto verify_index(const CoveringArray& array, const Spec& spec) -> VerificationResult;
+[[nodiscard]] auto verify_index(const CoveringArray& array, const Spec& spec)
+    -> std::expected<VerificationResult, Error>;
 
 /// The outcome of `verify_fast`: whether the array is `spec.strength()`-way
 /// covering, and, if not, one concrete counterexample.
@@ -120,7 +126,7 @@ struct FastVerificationResult {
 /// exits on the first matching row, so it never pays for the unconditional
 /// full pass `verify_index` always takes.
 [[nodiscard]] auto verify_fast(const CoveringArray& array, const Spec& spec)
-    -> FastVerificationResult;
+    -> std::expected<FastVerificationResult, Error>;
 
 // Parallel verifiers.
 //
@@ -151,7 +157,7 @@ struct FastVerificationResult {
 /// its `columns` confirms that independently.
 [[nodiscard]] auto
 verify_fast_parallel(const CoveringArray& array, const Spec& spec, unsigned threads = 0)
-    -> FastVerificationResult;
+    -> std::expected<FastVerificationResult, Error>;
 
 /// `verify_index` across threads. Each chunk collects its own missing
 /// tuples, and chunks are merged in rank order, so the result is exactly
@@ -159,7 +165,7 @@ verify_fast_parallel(const CoveringArray& array, const Spec& spec, unsigned thre
 /// and scheduling.
 [[nodiscard]] auto
 verify_index_parallel(const CoveringArray& array, const Spec& spec, unsigned threads = 0)
-    -> VerificationResult;
+    -> std::expected<VerificationResult, Error>;
 
 /// Checks one given combination of columns on its own: every value tuple
 /// those columns' levels allow is either covered by some row of `array` or
@@ -177,7 +183,8 @@ verify_index_parallel(const CoveringArray& array, const Spec& spec, unsigned thr
 ///
 /// `columns` comes from the caller (e.g. Python), so it is validated and
 /// reported as an `Error` (`ErrorCode::invalid_combination`) when empty,
-/// not strictly increasing, or naming a column `>= array.columns()`.
+/// not strictly increasing, or naming a column `>= array.columns()`. Too many
+/// value tuples is `ErrorCode::too_large_to_verify`, as for the others.
 /// Precondition (asserted, as for the other verifiers): `array.columns() ==
 /// spec.columns()`.
 [[nodiscard]] auto verify_combination(

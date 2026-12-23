@@ -46,7 +46,7 @@ TEST(VerifyReport, FullyCoveringArrayReportsNoMissingTuples) {
     auto spec = Spec::create(2, {2, 2, 2});
     ASSERT_TRUE(spec.has_value());
     const auto array = make_fully_covered_array();
-    const auto result = verify_index(array, *spec);
+    const auto result = verify_index(array, *spec).value();
 
     const auto report = write_verification_report(array, *spec, result);
 
@@ -61,7 +61,7 @@ TEST(VerifyReport, TruncatedArrayListsEachMissingTupleGroupedByColumns) {
     auto spec = Spec::create(2, {2, 2, 2});
     ASSERT_TRUE(spec.has_value());
     const auto truncated = make_truncated_array();
-    const auto result = verify_index(truncated, *spec);
+    const auto result = verify_index(truncated, *spec).value();
     ASSERT_EQ(result.missing.size(), 3);
 
     const auto report = write_verification_report(truncated, *spec, result);

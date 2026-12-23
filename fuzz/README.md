@@ -20,7 +20,7 @@ across three pieces:
   itself, not just the fuzz target, is built with ASan+UBSan. There's a
   matching `fuzz` build preset (`cmake --build --preset fuzz` works too).
 - **`fuzz/CMakeLists.txt`**: adds `-fsanitize=fuzzer` to
-  `covarray_fuzz_text_format` alone, via `target_compile_options`/
+  the `covarray_fuzz_*` targets alone, via `target_compile_options`/
   `target_link_options`, layering it on top of the preset's build-wide
   ASan+UBSan flags. It's kept out of the preset's global flags
   deliberately: libFuzzer supplies its own `main()`, which collides with
@@ -39,14 +39,17 @@ cmake --preset fuzz
 cmake --build build/fuzz
 ```
 
-This produces `build/fuzz/fuzz/covarray_fuzz_text_format`.
+This produces one executable per parser in `build/fuzz/fuzz/`:
+`covarray_fuzz_text_format` and `covarray_fuzz_binary_format`. The CSV and
+JSON readers have no harness yet.
 
 ## Run
 
 Point it at a corpus directory — it reads the seeds there and also writes
 newly discovered interesting inputs back into that same directory, so use
 a scratch copy rather than the tracked `corpus/text_format/` seeds
-directly:
+directly. For the binary reader, use `covarray_fuzz_binary_format` and the
+`corpus/binary_format/*.bin` seeds instead:
 
 ```bash
 mkdir -p /tmp/fuzz_corpus
@@ -82,3 +85,17 @@ declared column count — an allocation-size-too-big abort instead of an
 ordinary parse error. Fixed by bounding the running total against the
 declared column count as each token is parsed (`src/format_support.cpp`);
 a regression test lives in `tests/text_format_test.cpp`.
+
+A later run found the same crash with a huge *declared* column count, which
+that bound relied on: `4 399999999999993 2^399999999999993 0`. The column
+count is now checked against the file's size first. The CSV reader shares
+this code, so both fixes cover it too.
+
+The binary reader had a similar bug, found by reading the code: its size
+check computed `25 + k + N*k` from the header without guarding against
+overflow, so a crafted header could wrap around to the file's real size. The
+reader then threw, or read past the end of the file. Fixed by dividing the
+file's size instead of multiplying the header's fields
+(`src/binary_format.cpp`), with regression tests in
+`tests/binary_format_test.cpp`; `binary_format_fuzzer.cpp` now covers this
+reader.

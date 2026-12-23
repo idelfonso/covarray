@@ -11,8 +11,14 @@ auto malformed(std::string message) -> std::unexpected<Error> {
     );
 }
 
-auto parse_level_spec_tokens(std::span<const std::string_view> spec_tokens, std::size_t columns)
-    -> std::expected<std::vector<std::uint8_t>, Error> {
+auto parse_level_spec_tokens(
+    std::span<const std::string_view> spec_tokens, std::size_t columns, std::size_t file_size
+) -> std::expected<std::vector<std::uint8_t>, Error> {
+    if (columns > std::max(file_size, kMaxColumnsWithoutRows)) {
+        return malformed(
+            std::format("{} columns is too many for a file of {} bytes", columns, file_size)
+        );
+    }
     std::vector<std::uint8_t> levels;
     for (const auto spec_token : spec_tokens) {
         const auto caret = spec_token.find('^');

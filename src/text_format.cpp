@@ -87,7 +87,7 @@ struct ParameterLine {
 
 // Parses `N k <level-spec> t`, expanding the level-spec (one or more
 // `v^c` tokens) into one level value per column.
-[[nodiscard]] auto parse_parameter_line(std::string_view line)
+[[nodiscard]] auto parse_parameter_line(std::string_view line, std::size_t file_size)
     -> std::expected<ParameterLine, Error> {
     const auto tokens = split_whitespace(line);
     if (tokens.size() < 4) {
@@ -109,7 +109,7 @@ struct ParameterLine {
 
     const auto spec_tokens =
         std::span<const std::string_view>(tokens).subspan(2, tokens.size() - 3);
-    auto levels = parse_level_spec_tokens(spec_tokens, *columns);
+    auto levels = parse_level_spec_tokens(spec_tokens, *columns, file_size);
     if (!levels) {
         return std::unexpected(levels.error());
     }
@@ -133,7 +133,7 @@ auto read_text_format(std::string_view text) -> std::expected<ParsedCoveringArra
         return malformed("file has no parameter line");
     }
 
-    auto parameters = parse_parameter_line(lines.front());
+    auto parameters = parse_parameter_line(lines.front(), text.size());
     if (!parameters) {
         return std::unexpected(parameters.error());
     }

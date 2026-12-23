@@ -67,40 +67,49 @@ auto read_binary_format(std::string_view bytes) -> std::expected<ParsedCoveringA
     const auto columns = read_little_endian<std::uint64_t>(bytes, 13);
     const auto strength = read_little_endian<std::uint32_t>(bytes, 21);
 
-    // `rows` and `columns` are untrusted uint64_t values straight from the
-    // file; this assumes `rows * columns` doesn't overflow uint64_t rather
-    // than checking it, unlike the text format's level-spec count (see
-    // format_support.cpp) which was fixed to bound its own untrusted count
-    // after the fuzzer found an allocation-size crash there. This reader
-    // has no fuzz target yet, so that assumption hasn't been exercised.
+    // `rows` and `columns` are untrusted, so `k + N*k` could wrap around
+    // uint64_t and match the file's size by accident. Dividing the real size
+    // instead can't overflow: after the header come N + 1 rows of k bytes
+    // (the levels, then the cells). For k > 0, this bounds both by the
+    // file's size.
     const auto levels_offset = kHeaderSize;
-    const auto data_offset = levels_offset + columns;
-    const auto expected_size = data_offset + (rows * columns);
-    if (bytes.size() != expected_size) {
+    const std::uint64_t body_size = bytes.size() - kHeaderSize;
+    const bool size_matches = columns == 0 ? body_size == 0
+                                           : body_size >= columns && body_size % columns == 0 &&
+                                                 (body_size / columns) - 1 == rows;
+    if (!size_matches) {
         return malformed(
             std::format(
-                "expected {} bytes for N={}, k={}, found {}", expected_size, rows, columns,
-                bytes.size()
+                "file size of {} bytes doesn't match its header (N={}, k={})", bytes.size(), rows,
+                columns
             )
         );
     }
+    const auto data_offset = levels_offset + columns;
 
     std::vector<std::uint8_t> levels(columns);
     for (std::uint64_t c = 0; c < columns; ++c) {
         levels[c] = static_cast<std::uint8_t>(bytes[levels_offset + c]);
     }
 
+    // Validated before the cells are read: this rejects k = 0, where the size
+    // check says nothing about N.
+    auto spec = Spec::create(static_cast<unsigned>(strength), std::move(levels));
+    if (!spec) {
+        return std::unexpected(spec.error());
+    }
+
     CoveringArray array(static_cast<std::size_t>(rows), static_cast<std::size_t>(columns));
     for (std::uint64_t r = 0; r < rows; ++r) {
         for (std::uint64_t c = 0; c < columns; ++c) {
             const auto cell = static_cast<std::uint8_t>(bytes[data_offset + (r * columns) + c]);
-            if (cell > levels[c]) {
+            if (cell > spec->levels()[c]) {
                 return std::unexpected(
                     Error{
                         .code = ErrorCode::invalid_symbol,
                         .message = std::format(
                             "row {} column {} has invalid symbol {} for level {}", r, c, cell,
-                            levels[c]
+                            spec->levels()[c]
                         ),
                     }
                 );
@@ -109,10 +118,6 @@ auto read_binary_format(std::string_view bytes) -> std::expected<ParsedCoveringA
         }
     }
 
-    auto spec = Spec::create(static_cast<unsigned>(strength), std::move(levels));
-    if (!spec) {
-        return std::unexpected(spec.error());
-    }
     return ParsedCoveringArray{.array = std::move(array), .spec = std::move(*spec)};
 }
 

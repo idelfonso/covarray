@@ -3,6 +3,7 @@
 #include "covarray/error.hpp"
 
 #include <charconv>
+#include <cstddef>
 #include <cstdint>
 #include <expected>
 #include <optional>
@@ -38,16 +39,23 @@ template <class T> [[nodiscard]] auto parse_unsigned(std::string_view token) -> 
 // True for a line with nothing but spaces/tabs (or nothing at all).
 [[nodiscard]] auto is_blank(std::string_view line) -> bool;
 
+// A data row takes at least one byte per column, so a file with rows can't
+// have more columns than bytes. One without rows can (`0 100 2^100 2`), and
+// this caps how many it may declare.
+inline constexpr std::size_t kMaxColumnsWithoutRows = std::size_t{1} << 20U;
+
 // Parses one or more `v^c` tokens (a mixed- or uniform-level spec) into
 // one level value per column, in the tokens' own order. Each token's `v`
 // must fit in a `std::uint8_t`; the running total of `c`s is bounded by
 // `columns` as each token is parsed (rejected early as malformed, not
 // grown into first) so a token like `2^9999999999999993` fails with an
-// ordinary error instead of attempting a multi-exabyte allocation. The
-// caller still checks the result covers the full expected column count.
-[[nodiscard]] auto
-parse_level_spec_tokens(std::span<const std::string_view> spec_tokens, std::size_t columns)
-    -> std::expected<std::vector<std::uint8_t>, Error>;
+// ordinary error instead of attempting a multi-exabyte allocation.
+// `columns` is untrusted too, so it is first checked against `file_size`
+// (see kMaxColumnsWithoutRows). The caller still checks the result covers the full expected column
+// count.
+[[nodiscard]] auto parse_level_spec_tokens(
+    std::span<const std::string_view> spec_tokens, std::size_t columns, std::size_t file_size
+) -> std::expected<std::vector<std::uint8_t>, Error>;
 
 // Stable order that sorts column indices by decreasing level.
 [[nodiscard]] auto decreasing_level_order(std::span<const std::uint8_t> levels)

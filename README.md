@@ -79,6 +79,35 @@ results (`data/ipogf/`) and Colbourn's tables of best-known covering array
 sizes for t=2..6 and v=2..25 (`data/colbourn_tables/`); see
 [data/README.md](data/README.md).
 
+## Using the library
+
+Install covarray (a static library, its headers, the CLI and a CMake
+package) to a prefix:
+
+```bash
+cmake --preset release
+cmake --build --preset release
+cmake --install build/release --prefix ~/.local
+```
+
+Then, from CMake (add the prefix to `CMAKE_PREFIX_PATH` if it isn't a
+default one):
+
+```cmake
+find_package(covarray 0.1 REQUIRED)
+target_link_libraries(my_app PRIVATE covarray::covarray)
+```
+
+Builds with `COVARRAY_WITH_SPDLOG=ON` also install `covarray::spdlog_sink`
+(see [docs/design/logging.md](docs/design/logging.md)). Without CMake, use
+pkg-config: `pkg-config --cflags --libs covarray` (compile with
+`-std=c++23`). To build covarray as part of your own project instead,
+use FetchContent; covarray's own dependency, nlohmann_json, still has to
+come from `find_package` (vcpkg, say).
+
+[examples/](examples/) has a small program built all three ways; CI
+builds each against the commit under test.
+
 ## Roadmap
 
 | Phase | Target release | Focus |
@@ -104,6 +133,20 @@ provides GCC 16, Clang 23, CMake, Ninja and the rest of the toolchain. Build and
 test instructions will be added here as soon as the first code lands.
 
 ## Documentation
+
+The docs site (a quickstart, the API reference generated from the
+headers, and the pages below) builds with Doxygen and Sphinx; it needs
+Doxygen and [uv](https://docs.astral.sh/uv/), which fetches the pinned
+Sphinx packages:
+
+```bash
+cmake --preset dev -DCOVARRAY_BUILD_DOCS=ON
+cmake --build --preset dev --target docs   # -> build/dev/docs/html/index.html
+```
+
+To debug covarray with gdb, load the pretty printers in
+[tools/gdb/](tools/gdb/README.md), which print a `CoveringArray`'s rows
+and a `Spec`'s levels.
 
 Architecture decisions and file-format specs live under `docs/`:
 

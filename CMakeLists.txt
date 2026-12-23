@@ -27,7 +27,7 @@ add_library(covarray_warnings INTERFACE)
 target_compile_options(
     covarray_warnings
     INTERFACE
-        $<$<OR:$<CXX_COMPILER_ID:GNU>,$<CXX_COMPILER_ID:Clang>>:
+        $<$<CXX_COMPILER_ID:GNU,Clang,AppleClang>:
             -Wall -Wextra -Wpedantic -Wconversion -Wsign-conversion
             -Wshadow -Wold-style-cast -Wnull-dereference
             $<$<BOOL:${COVARRAY_WARNINGS_AS_ERRORS}>:-Werror>
@@ -84,17 +84,34 @@ configure_file(
     @ONLY
 )
 
-target_include_directories(
+# The public headers, hand-written and generated, as one file set: it
+# gives the build tree's include paths here and the installed layout in
+# `install(TARGETS ... FILE_SET HEADERS)` below, from one declaration.
+file(GLOB_RECURSE covarray_public_headers CONFIGURE_DEPENDS
+    ${CMAKE_CURRENT_SOURCE_DIR}/include/covarray/*.hpp)
+target_sources(
     covarray
     PUBLIC
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
-        $<BUILD_INTERFACE:${PROJECT_BINARY_DIR}/include>
+        FILE_SET HEADERS
+        BASE_DIRS ${CMAKE_CURRENT_SOURCE_DIR}/include ${PROJECT_BINARY_DIR}/include
+        FILES
+            ${covarray_public_headers}
+            ${PROJECT_BINARY_DIR}/include/covarray/version.hpp
+            ${PROJECT_BINARY_DIR}/include/covarray/log_config.hpp
 )
 target_compile_features(covarray PUBLIC cxx_std_23)
 # nlohmann_json is an implementation detail of json_format.cpp, never
 # named in a public header, so it stays PRIVATE: consumers of
-# covarray::covarray don't need it on their own include path.
-target_link_libraries(covarray PRIVATE covarray_warnings nlohmann_json::nlohmann_json)
+# covarray::covarray don't need it on their own include path. Both
+# PRIVATE links are wrapped in BUILD_INTERFACE: a static library's
+# PRIVATE dependencies otherwise still end up in the exported target (as
+# link-only dependencies), and installed consumers would need them too.
+target_link_libraries(
+    covarray
+    PRIVATE
+        $<BUILD_INTERFACE:covarray_warnings>
+        $<BUILD_INTERFACE:nlohmann_json::nlohmann_json>
+)
 # PUBLIC: thread_pool.hpp exposes std::jthread, so consumers need the
 # platform's thread library at link time too.
 target_link_libraries(covarray PUBLIC Threads::Threads)
@@ -109,6 +126,7 @@ if(COVARRAY_WITH_SPDLOG)
     add_library(covarray_spdlog_sink INTERFACE)
     add_library(covarray::spdlog_sink ALIAS covarray_spdlog_sink)
     target_link_libraries(covarray_spdlog_sink INTERFACE covarray::covarray spdlog::spdlog)
+    set_target_properties(covarray_spdlog_sink PROPERTIES EXPORT_NAME spdlog_sink)
 endif()
 
 option(COVARRAY_BUILD_TESTS "Build tests" ${PROJECT_IS_TOP_LEVEL})
@@ -120,6 +138,17 @@ endif()
 option(COVARRAY_BUILD_CLI "Build the covarray command-line tool" ${PROJECT_IS_TOP_LEVEL})
 if(COVARRAY_BUILD_CLI)
     add_subdirectory(apps/cli)
+endif()
+
+# Off by default: needs Doxygen and uv (docs/CMakeLists.txt).
+option(COVARRAY_BUILD_DOCS "Add the `docs` target, which builds the docs site" OFF)
+if(COVARRAY_BUILD_DOCS)
+    add_subdirectory(docs)
+endif()
+
+option(COVARRAY_INSTALL "Generate install rules and the CMake package" ${PROJECT_IS_TOP_LEVEL})
+if(COVARRAY_INSTALL)
+    include(cmake/install.cmake)
 endif()
 
 # Off by default so ordinary builds never need Google Benchmark: the

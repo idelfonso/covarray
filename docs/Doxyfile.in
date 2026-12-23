@@ -1,0 +1,36 @@
+# Doxygen configuration for the API reference. Doxygen only produces XML
+# here; Sphinx renders it through Breathe (docs/conf.py). Configured by
+# CMake (docs/CMakeLists.txt), which fills in the paths below.
+
+PROJECT_NAME           = covarray
+PROJECT_NUMBER         = @PROJECT_VERSION@
+OUTPUT_DIRECTORY       = @DOXYGEN_OUTPUT_DIR@
+INPUT                  = @PROJECT_SOURCE_DIR@/include/covarray @PROJECT_BINARY_DIR@/include/covarray
+FILE_PATTERNS          = *.hpp
+RECURSIVE              = NO
+STRIP_FROM_PATH        = @PROJECT_SOURCE_DIR@/include @PROJECT_BINARY_DIR@/include
+STRIP_FROM_INC_PATH    = @PROJECT_SOURCE_DIR@/include @PROJECT_BINARY_DIR@/include
+
+# Implementation details stay out of the reference.
+EXCLUDE_SYMBOLS        = covarray::detail covarray::detail::* covarray::format_support
+EXTRACT_PRIVATE        = NO
+EXTRACT_ALL            = YES
+
+# The headers' comments are Markdown-flavored prose: `code` in backticks,
+# "- " lists. JAVADOC_AUTOBRIEF makes each comment's first sentence its
+# summary.
+MARKDOWN_SUPPORT       = YES
+JAVADOC_AUTOBRIEF      = YES
+AUTOLINK_SUPPORT       = NO
+
+# C++23 syntax Doxygen's parser doesn't know is skipped, not fatal.
+ENABLE_PREPROCESSING   = YES
+MACRO_EXPANSION        = YES
+PREDEFINED             = __cpp_lib_move_only_function=202110L
+
+GENERATE_XML           = YES
+GENERATE_HTML          = NO
+GENERATE_LATEX         = NO
+QUIET                  = YES
+WARN_IF_UNDOCUMENTED   = NO
+WARN_LOGFILE           = @DOXYGEN_OUTPUT_DIR@/doxygen-warnings.log

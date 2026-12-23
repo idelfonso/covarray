@@ -2,7 +2,7 @@
 
 Where the verifier's time goes, how to measure it, and what changed because
 of it. Benchmark numbers for every instance and thread count live in
-[bench/README.md](../bench/README.md); this page is about profiles.
+[bench/README.md](https://github.com/idelfonso/covarray/blob/main/bench/README.md); this page is about profiles.
 
 All numbers here were recorded on an AMD Ryzen 9 6900HX (8 cores, 16
 threads) in the dev container under WSL2. Absolute times drift by up to

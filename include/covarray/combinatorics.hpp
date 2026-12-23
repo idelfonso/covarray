@@ -8,8 +8,8 @@
 
 namespace covarray {
 
-// Multiplicative formula: result stays an exact integer after each step,
-// so this avoids the overflow a naive n!/(k!(n-k)!) would hit much sooner.
+/// Multiplicative formula: result stays an exact integer after each step,
+/// so this avoids the overflow a naive n!/(k!(n-k)!) would hit much sooner.
 [[nodiscard]] constexpr auto binomial(unsigned n, unsigned k) noexcept -> std::uint64_t {
     if (k > n) {
         return 0;
@@ -31,10 +31,10 @@ namespace covarray {
 // space of t-sets into equal ranges by rank, rather than
 // materializing all of them.
 
-// `combination` must be strictly increasing with every element `< n`;
-// ranking formula:
-// rank_{lex}(C) = sum_{i=0}^{t-1} sum_{x=C[i-1]+1}^{C[i]-1} binom{n-(x+1)}{t-(i+1)}
-// where C stores the combination of size t
+/// `combination` must be strictly increasing with every element `< n`;
+/// ranking formula:
+/// rank_{lex}(C) = sum_{i=0}^{t-1} sum_{x=C[i-1]+1}^{C[i]-1} binom{n-(x+1)}{t-(i+1)}
+/// where C stores the combination of size t
 [[nodiscard]] constexpr auto
 rank_combination(std::span<const std::size_t> combination, std::size_t n) noexcept
     -> std::uint64_t {
@@ -54,8 +54,8 @@ rank_combination(std::span<const std::size_t> combination, std::size_t n) noexce
     return rank;
 }
 
-// Inverse of `rank_combination`: the `rank`-th t-combination of
-// `{0, ..., n-1}` in lexicographic order, strictly increasing.
+/// Inverse of `rank_combination`: the `rank`-th t-combination of
+/// `{0, ..., n-1}` in lexicographic order, strictly increasing.
 [[nodiscard]] inline auto unrank_combination(std::uint64_t rank, std::size_t n, std::size_t t)
     -> std::vector<std::size_t> {
     std::vector<std::size_t> combination(t);
@@ -78,12 +78,12 @@ rank_combination(std::span<const std::size_t> combination, std::size_t n) noexce
     return combination;
 }
 
-// Advances `combination` (strictly increasing indices into `{0, ..., n-1}`)
-// to its lexicographic successor in place. Returns `false` once
-// `combination` was already the last one, leaving it unchanged. The cheap,
-// O(t)-amortized path for a verifier looping over every t-set in order;
-// `rank_combination`/`unrank_combination` stay reserved for random access
-// (e.g. splitting the range across threads).
+/// Advances `combination` (strictly increasing indices into `{0, ..., n-1}`)
+/// to its lexicographic successor in place. Returns `false` once
+/// `combination` was already the last one, leaving it unchanged. The cheap,
+/// O(t)-amortized path for a verifier looping over every t-set in order;
+/// `rank_combination`/`unrank_combination` stay reserved for random access
+/// (e.g. splitting the range across threads).
 [[nodiscard]] inline auto
 next_combination(std::span<std::size_t> combination, std::size_t n) noexcept -> bool {
     const std::size_t t = combination.size();
@@ -103,8 +103,8 @@ next_combination(std::span<std::size_t> combination, std::size_t n) noexcept -> 
     return false;
 }
 
-// Calls `fn(combination)` once for every t-combination of `{0, ..., n-1}`,
-// in lexicographic order, starting from `{0, 1, ..., t-1}`.
+/// Calls `fn(combination)` once for every t-combination of `{0, ..., n-1}`,
+/// in lexicographic order, starting from `{0, 1, ..., t-1}`.
 template <typename F> void for_each_combination(std::size_t n, std::size_t t, F&& fn) {
     if (t > n) {
         return;
@@ -124,8 +124,8 @@ template <typename F> void for_each_combination(std::size_t n, std::size_t t, F&
 // t-set") uses, generalized to mixed levels since `Spec::levels()` is
 // already per-column rather than a single shared `v`.
 
-// `values[i] < levels[i]` for every `i`. Most significant digit first
-// (`values[0]`), matching a t-set's column order.
+/// `values[i] < levels[i]` for every `i`. Most significant digit first
+/// (`values[0]`), matching a t-set's column order.
 [[nodiscard]] constexpr auto
 rank_tuple(std::span<const std::uint8_t> levels, std::span<const std::uint8_t> values) noexcept
     -> std::uint64_t {
@@ -136,8 +136,8 @@ rank_tuple(std::span<const std::uint8_t> levels, std::span<const std::uint8_t> v
     return index;
 }
 
-// Inverse of `rank_tuple`: the value tuple at `index` for the given
-// per-column `levels`.
+/// Inverse of `rank_tuple`: the value tuple at `index` for the given
+/// per-column `levels`.
 [[nodiscard]] inline auto unrank_tuple(std::uint64_t index, std::span<const std::uint8_t> levels)
     -> std::vector<std::uint8_t> {
     std::vector<std::uint8_t> values(levels.size());

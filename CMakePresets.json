@@ -74,6 +74,19 @@
       }
     },
     {
+      "name": "libcxx",
+      "displayName": "Clang + libc++",
+      "inherits": "dev",
+      "binaryDir": "${sourceDir}/build/libcxx",
+      "cacheVariables": {
+        "CMAKE_EXPORT_COMPILE_COMMANDS": "OFF",
+        "VCPKG_CHAINLOAD_TOOLCHAIN_FILE": "${sourceDir}/cmake/toolchains/clang-libcxx.cmake",
+        "VCPKG_OVERLAY_TRIPLETS": "${sourceDir}/cmake/triplets",
+        "VCPKG_TARGET_TRIPLET": "x64-linux-libcxx",
+        "COVARRAY_WARNINGS_AS_ERRORS": "ON"
+      }
+    },
+    {
       "name": "profile",
       "displayName": "Profiling (Release + debug info + frame pointers)",
       "inherits": "release",
@@ -107,6 +120,7 @@
     { "name": "coverage", "configurePreset": "coverage" },
     { "name": "fuzz", "configurePreset": "fuzz" },
     { "name": "bench", "configurePreset": "bench" },
+    { "name": "libcxx", "configurePreset": "libcxx" },
     { "name": "profile", "configurePreset": "profile" }
   ],
   "testPresets": [
@@ -119,6 +133,12 @@
     {
       "name": "release",
       "configurePreset": "release",
+      "output": { "outputOnFailure": true },
+      "execution": { "noTestsAction": "ignore" }
+    },
+    {
+      "name": "libcxx",
+      "configurePreset": "libcxx",
       "output": { "outputOnFailure": true },
       "execution": { "noTestsAction": "ignore" }
     },
@@ -166,6 +186,14 @@
         { "type": "configure", "name": "asan-ubsan" },
         { "type": "build", "name": "asan-ubsan" },
         { "type": "test", "name": "asan-ubsan" }
+      ]
+    },
+    {
+      "name": "libcxx",
+      "steps": [
+        { "type": "configure", "name": "libcxx" },
+        { "type": "build", "name": "libcxx" },
+        { "type": "test", "name": "libcxx" }
       ]
     },
     {

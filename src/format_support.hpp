@@ -27,6 +27,8 @@ namespace covarray::format_support {
 template <class T> [[nodiscard]] auto parse_unsigned(std::string_view token) -> std::optional<T> {
     T value{};
     const auto* end = token.data() + token.size();
+    // `end` bounds the read, so no null terminator is needed.
+    // NOLINTNEXTLINE(bugprone-suspicious-stringview-data-usage)
     const auto result = std::from_chars(token.data(), end, value);
     if (result.ec != std::errc{} || result.ptr != end) {
         return std::nullopt;

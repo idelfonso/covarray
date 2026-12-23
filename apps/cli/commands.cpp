@@ -85,22 +85,32 @@ auto run_verify(const std::string& path, const VerifyOptions& options) -> Comman
     const auto threads =
         effective_thread_count(options.threads, std::thread::hardware_concurrency());
 
+    const auto cannot_verify = [](const Error& error) -> CommandResult {
+        return {
+            .code = ExitCode::usage_error,
+            .message = std::format("error: {}\n", error.message),
+        };
+    };
+
     if (method == VerifyMethod::fast) {
         const auto result = threads == 1 ? verify_fast(parsed->array, *spec)
                                          : verify_fast_parallel(parsed->array, *spec, threads);
+        if (!result.has_value()) {
+            return cannot_verify(result.error());
+        }
         std::string message = std::format("{}\n", *spec);
-        if (result.is_covering()) {
+        const auto& missing = result->first_missing;
+        if (!missing.has_value()) {
             message += "fully covering (fast check)\n";
             return {.code = ExitCode::success, .message = std::move(message)};
         }
         message += std::format(
-            "not covering (fast check); found missing: {}\n",
-            format_missing_tuple(*result.first_missing)
+            "not covering (fast check); found missing: {}\n", format_missing_tuple(*missing)
         );
         return {.code = ExitCode::not_covering, .message = std::move(message)};
     }
 
-    const auto result = [&] -> VerificationResult {
+    const auto verified = [&] -> std::expected<VerificationResult, Error> {
         if (method == VerifyMethod::reference) {
             return verify_reference(parsed->array, *spec);
         }
@@ -109,6 +119,10 @@ auto run_verify(const std::string& path, const VerifyOptions& options) -> Comman
         }
         return verify_index_parallel(parsed->array, *spec, threads);
     }();
+    if (!verified.has_value()) {
+        return cannot_verify(verified.error());
+    }
+    const auto& result = *verified;
     std::string message = std::format(
         "{}\ncoverage: {:.4f}% ({}/{} tuples)\n", *spec, result.coverage_percent(),
         result.covered_tuples(), result.total_tuples

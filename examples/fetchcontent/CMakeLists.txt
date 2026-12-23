@@ -8,9 +8,9 @@
 #       -DCMAKE_TOOLCHAIN_FILE=$VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake \
 #       -DVCPKG_MANIFEST_DIR=$PWD
 #
-# By default this fetches a release from GitHub; COVARRAY_SOURCE_DIR
-# points it at a local checkout instead (CI uses that to build the
-# commit under test).
+# By default this fetches the `main` branch from GitHub; a real project
+# should pin GIT_TAG to a release tag. COVARRAY_SOURCE_DIR points it at a
+# local checkout instead (CI uses that to build the commit under test).
 cmake_minimum_required(VERSION 3.28)
 project(covarray_fetchcontent_example LANGUAGES CXX)
 

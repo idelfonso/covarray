@@ -45,6 +45,7 @@ namespace {
         return static_cast<int>(ExitCode::usage_error);
     }
 
+    // NOLINTNEXTLINE(bugprone-unchecked-optional-access): always set when parsing succeeded
     const auto& parsed = *outcome.args;
     if (parsed.log_level.has_value() && *parsed.log_level != covarray::LogLevel::off) {
         covarray::set_log_sink(std::make_shared<covarray::cli::StderrLogSink>(), *parsed.log_level);
@@ -65,6 +66,9 @@ namespace {
 
 } // namespace
 
+// Only printing the error below could still throw, and then there is nothing
+// better to do than terminate.
+// NOLINTNEXTLINE(bugprone-exception-escape)
 auto main(int argc, char** argv) -> int {
     try {
         return run_main(argc, argv);

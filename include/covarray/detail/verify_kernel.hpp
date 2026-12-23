@@ -7,10 +7,12 @@
 // `verify_fast_parallel`, `verify_index` and `verify_index_parallel`.
 
 #include "covarray/covering_array.hpp"
+#include "covarray/error.hpp"
 #include "covarray/spec.hpp"
 #include "covarray/verify.hpp"
 
 #include <cstdint>
+#include <expected>
 
 namespace covarray::detail {
 
@@ -38,12 +40,12 @@ enum class SubsetKernel : std::uint8_t {
 // (exactly `verify_fast`'s result).
 [[nodiscard]] auto verify_fast_with(
     const CoveringArray& array, const Spec& spec, unsigned threads, SubsetKernel kernel
-) -> FastVerificationResult;
+) -> std::expected<FastVerificationResult, Error>;
 
 // `threads` as for `verify_index_parallel`; the result is `verify_index`'s
 // for every kernel and thread count.
 [[nodiscard]] auto verify_index_with(
     const CoveringArray& array, const Spec& spec, unsigned threads, SubsetKernel kernel
-) -> VerificationResult;
+) -> std::expected<VerificationResult, Error>;
 
 } // namespace covarray::detail

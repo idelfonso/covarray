@@ -63,7 +63,7 @@ class CoveringArray {
         return data_[(row * columns_) + column];
     }
 
-    auto at(std::size_t row, std::size_t column) const -> std::uint8_t {
+    [[nodiscard]] auto at(std::size_t row, std::size_t column) const -> std::uint8_t {
         check_bounds(row, column);
         return data_[(row * columns_) + column];
     }

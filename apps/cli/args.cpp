@@ -46,7 +46,7 @@ constexpr std::string_view info_synopsis = "covarray info <file> [--log-level LE
 
 [[nodiscard]] auto top_level_usage() -> std::string {
     return std::format(
-        "covarray: construct, verify, and inspect covering arrays\n"
+        "covarray: verify and inspect covering arrays\n"
         "\n"
         "Usage:\n"
         "{}"
@@ -97,7 +97,8 @@ constexpr std::string_view info_synopsis = "covarray info <file> [--log-level LE
                "\n"
                "Exit codes:\n"
                "  0  fully covering         1  not covering\n"
-               "  2  usage error            3  file or parse error\n"
+               "  2  usage error, or an array too large to verify\n"
+               "  3  file or parse error\n"
            );
 }
 
@@ -163,6 +164,7 @@ constexpr std::string_view info_synopsis = "covarray info <file> [--log-level LE
 // and `-o,--missing-tuples FILE`. `is_verify_subcommand` gates all of them at
 // once rather than needing a flag per option, since they're all
 // verify-only. `--log-level LEVEL` is accepted by both subcommands.
+// NOLINTNEXTLINE(readability-function-cognitive-complexity): one branch per option
 [[nodiscard]] auto parse_subcommand_args(
     Subcommand command, std::string_view subcommand_name, std::string_view help_text,
     const std::vector<std::string>& rest, bool is_verify_subcommand

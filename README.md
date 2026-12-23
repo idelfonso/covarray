@@ -4,12 +4,13 @@
 
 **covarray** is a library for constructing, verifying and working with
 [covering arrays](https://math.nist.gov/coveringarrays/coveringarray.html), the combinatorial
-designs behind pairwise and t-way software testing. The core is written in modern
-C++23, with a Python package on top, a command-line tool and, later, a
-network API.
+designs behind pairwise and t-way software testing. It is a modern C++23 library
+with a command-line tool; a Python package and a network API are planned.
 
-> **Status: early development.** The CLI's `verify`/`info` subcommands are usable
-> (see Usage below); most of the library and roadmap items are still being built.
+> **Status: early development.** Verifying covering arrays works, from the CLI and
+> from C++ (see [Known limitations](#known-limitations)). Constructing them, the
+> Python package and the rest of the [roadmap](#roadmap) are still to come, and the
+> API may change between minor versions before 1.0.
 
 ## Goals
 
@@ -25,14 +26,16 @@ network API.
 
 ## Usage
 
-Build the CLI with the `dev` preset:
+Each [release](https://github.com/idelfonso/covarray/releases) has CLI binaries for
+Linux (x86-64, glibc 2.38 or newer), macOS 14 or newer (Arm) and Windows (x86-64).
+To build it yourself instead:
 
 ```bash
-cmake --preset dev
-cmake --build build/dev --target covarray_cli
+cmake --preset release
+cmake --build --preset release --target covarray_cli
 ```
 
-This produces `build/dev/apps/cli/covarray`.
+This produces `build/release/apps/cli/covarray`.
 
 `covarray verify` checks a covering array file against its own declared
 strength, or an override. By default it runs a fail-fast check that stops
@@ -64,9 +67,10 @@ covarray info data/ipogf/t3_v2_k6_N14.txt
 
 Supported file formats are `.txt`, `.csv`, `.json` and `.bin`, dispatched
 by extension (see `docs/design/ca-file-format.md` for the text format).
-Exit codes: `0` fully covering, `1` not covering, `2` usage error, `3`
-file/parse error. Run `covarray <subcommand> --help` for the full option
-list, and `covarray --version` for the version.
+Exit codes: `0` fully covering, `1` not covering, `2` usage error or an
+array too large to verify, `3` file/parse error. Run
+`covarray <subcommand> --help` for the full option list, and
+`covarray --version` for the version.
 
 Both subcommands accept `--log-level LEVEL` (`trace`, `debug`, `info`,
 `warn`, `error` or `off`, the default) to log to stderr, e.g. each
@@ -108,6 +112,22 @@ come from `find_package` (vcpkg, say).
 [examples/](examples/) has a small program built all three ways; CI
 builds each against the commit under test.
 
+## Known limitations
+
+- **Verification only.** covarray can't construct arrays yet, and `verify`
+  ignores a `Spec`'s forbidden tuples and seed rows.
+- **Verification is exhaustive,** so its time grows with the number of column
+  combinations, C(k, t). [data/README.md](data/README.md) has timings: about 4 s
+  for 2,000 binary columns at t=3, but 112 s for 909 columns at t=4.
+- **Very large problems are refused:** more than 2^63 column combinations or value
+  tuples is an error. Below that, a strength with a huge number of value tuples
+  per combination (40 binary columns at t=40, say) can still run out of memory.
+- **At most 255 values per column,** since a cell is one byte.
+- **Recent toolchains only.** CI builds with GCC 16, Clang 23, and the latest MSVC
+  and AppleClang on GitHub's runners; older compilers may lack the C++23 features
+  covarray uses. The fastest verification kernel needs an x86-64 CPU with AVX2 and
+  GCC or Clang; elsewhere a slower portable one is used.
+
 ## Roadmap
 
 | Phase | Target release | Focus |
@@ -130,7 +150,8 @@ and the [milestones](https://github.com/idelfonso/covarray/milestones).
 
 The project is developed in a VS Code dev container (see `.devcontainer/`), which
 provides GCC 16, Clang 23, CMake, Ninja and the rest of the toolchain. Build and
-test instructions will be added here as soon as the first code lands.
+test instructions are in [CONTRIBUTING.md](CONTRIBUTING.md), and changes are listed in
+the [changelog](CHANGELOG.md).
 
 ## Documentation
 
@@ -154,14 +175,14 @@ Architecture decisions and file-format specs live under `docs/`:
   bindings, CLI, and future services all live in this one repository.
 - [ADR-002: Toolchain and dependency policy](docs/adr/0002-toolchain-and-dependency-policy.md) —
   compilers, build system, and how a new C++ dependency gets added.
-- [ADR-003: Errors as values](docs/adr/0003-errors-as-values.md) — why no
-  covarray API throws.
+- [ADR-003: Errors as values](docs/adr/0003-errors-as-values.md) — why
+  functions that can fail on their input return an error instead of throwing.
 - [Core types](docs/design/core-types.md) — `Error`, `Spec`, and
   `CoveringArray`'s storage layout and ownership rules.
 - [Logging](docs/design/logging.md) — the log sink interface, what logging
   costs when off, and the CLI and spdlog sinks.
 - [Covering array text file format](docs/design/ca-file-format.md) — the
-  `.txt`/`.csv` grammar, comments, and wildcard conventions.
+  `.txt` grammar, comments, and wildcard conventions.
 - [Covering array binary file format](docs/design/ca-binary-format.md) —
   the versioned `.bin` layout.
 - [Performance](docs/performance.md) — how to profile the verifier with

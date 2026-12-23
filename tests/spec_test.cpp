@@ -96,6 +96,17 @@ TEST(Spec, ValidForbiddenTupleIsAccepted) {
     ASSERT_EQ(spec->forbidden_tuples().size(), 1);
 }
 
+// Column indices used to be stored in one byte, so 300 became 44.
+TEST(Spec, ForbiddenTupleCanNameAColumnBeyond255) {
+    std::vector<std::uint8_t> levels(301, 2);
+    levels[300] = 5;
+    const ForbiddenTuple tuple{.columns = {0, 300}, .values = {1, 4}};
+    auto spec = Spec::create(2, levels, {tuple});
+    ASSERT_TRUE(spec.has_value());
+    ASSERT_EQ(spec->forbidden_tuples().size(), 1);
+    EXPECT_EQ(spec->forbidden_tuples()[0].columns, tuple.columns);
+}
+
 TEST(Spec, SeedRowWithWrongColumnCountIsRejected) {
     auto spec = Spec::create(2, {3, 3, 3}, {}, {std::vector<std::uint8_t>{0, 1}});
     ASSERT_FALSE(spec.has_value());

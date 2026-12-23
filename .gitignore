@@ -74,3 +74,6 @@ plan/
 # perf profiles (docs/performance.md)
 perf.data
 perf.data.old
+
+# Release archives (scripts/package_cli.sh)
+dist/

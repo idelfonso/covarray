@@ -16,6 +16,7 @@ enum class ErrorCode : std::uint8_t {
     row_count_mismatch,
     column_count_mismatch,
     invalid_combination,
+    too_large_to_verify,
 };
 
 struct Error {

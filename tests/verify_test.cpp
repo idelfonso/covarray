@@ -14,6 +14,7 @@
 #include <iterator>
 #include <memory>
 #include <mutex>
+#include <numeric>
 #include <random>
 #include <ranges>
 #include <span>
@@ -30,7 +31,7 @@ namespace {
 [[nodiscard]] auto make_fully_covered_array() -> CoveringArray {
     CoveringArray array(4, 3);
     const std::array<std::array<std::uint8_t, 3>, 4> rows{
-        {{0, 0, 0}, {0, 1, 1}, {1, 0, 1}, {1, 1, 0}}
+        {{0, 0, 0}, {0, 1, 1}, {1, 0, 1}, {1, 1, 0}},
     };
     for (std::size_t r = 0; r < 4; ++r) {
         for (std::size_t c = 0; c < 3; ++c) {
@@ -58,7 +59,7 @@ namespace {
     const std::vector<MissingTuple>& missing, std::vector<std::size_t> columns,
     std::vector<std::uint8_t> values
 ) -> bool {
-    return std::ranges::any_of(missing, [&](const MissingTuple& tuple) {
+    return std::ranges::any_of(missing, [&](const MissingTuple& tuple) -> bool {
         return tuple.columns == columns && tuple.values == values;
     });
 }
@@ -111,7 +112,7 @@ void expect_same_result(const VerificationResult& a, const VerificationResult& b
 [[nodiscard]] auto make_array_with_a_wildcard_column() -> CoveringArray {
     CoveringArray array(4, 3);
     const std::array<std::array<std::uint8_t, 3>, 4> rows{
-        {{0, 0, 2}, {0, 1, 2}, {1, 0, 2}, {1, 1, 2}}
+        {{0, 0, 2}, {0, 1, 2}, {1, 0, 2}, {1, 1, 2}},
     };
     for (std::size_t r = 0; r < 4; ++r) {
         for (std::size_t c = 0; c < 3; ++c) {
@@ -128,7 +129,7 @@ TEST(Verify, IndexDoesNotCrashOnAWildcardCellAndExcludesItsSubsetsFromCoverage) 
     ASSERT_TRUE(spec.has_value());
     const auto array = make_array_with_a_wildcard_column();
 
-    const auto result = verify_index(array, *spec);
+    const auto result = verify_index(array, *spec).value();
     EXPECT_EQ(result.missing.size(), 8); // all 2*2*2 tuples over {0,2} and {1,2}
     EXPECT_FALSE(contains_missing_tuple(result.missing, {0, 1}, {0, 0}));
     EXPECT_TRUE(contains_missing_tuple(result.missing, {0, 2}, {0, 0}));
@@ -140,8 +141,8 @@ TEST(Verify, ReferenceAndIndexAgreeOnAWildcardCell) {
     ASSERT_TRUE(spec.has_value());
     const auto array = make_array_with_a_wildcard_column();
 
-    const auto reference = verify_reference(array, *spec);
-    const auto index = verify_index(array, *spec);
+    const auto reference = verify_reference(array, *spec).value();
+    const auto index = verify_index(array, *spec).value();
     expect_same_result(reference, index);
 }
 
@@ -150,7 +151,7 @@ TEST(Verify, FastDoesNotCrashOnAWildcardCell) {
     ASSERT_TRUE(spec.has_value());
     const auto array = make_array_with_a_wildcard_column();
 
-    const auto result = verify_fast(array, *spec);
+    const auto result = verify_fast(array, *spec).value();
     ASSERT_FALSE(result.is_covering());
     EXPECT_EQ(result.first_missing->columns, (std::vector<std::size_t>{0, 2}));
 }
@@ -160,7 +161,7 @@ TEST(Verify, ReferenceFindsFullCoverage) {
     ASSERT_TRUE(spec.has_value());
     const auto array = make_fully_covered_array();
 
-    const auto result = verify_reference(array, *spec);
+    const auto result = verify_reference(array, *spec).value();
     EXPECT_EQ(result.total_tuples, 12); // C(3,2) subsets * 2*2 tuples each
     EXPECT_TRUE(result.missing.empty());
     EXPECT_DOUBLE_EQ(result.coverage_percent(), 100.0);
@@ -171,7 +172,7 @@ TEST(Verify, IndexFindsFullCoverage) {
     ASSERT_TRUE(spec.has_value());
     const auto array = make_fully_covered_array();
 
-    const auto result = verify_index(array, *spec);
+    const auto result = verify_index(array, *spec).value();
     EXPECT_EQ(result.total_tuples, 12);
     EXPECT_TRUE(result.missing.empty());
     EXPECT_DOUBLE_EQ(result.coverage_percent(), 100.0);
@@ -182,8 +183,8 @@ TEST(Verify, BothVerifiersListTheSameMissingTuplesForATruncatedArray) {
     ASSERT_TRUE(spec.has_value());
     const auto truncated = make_truncated_array();
 
-    const auto reference = verify_reference(truncated, *spec);
-    const auto index = verify_index(truncated, *spec);
+    const auto reference = verify_reference(truncated, *spec).value();
+    const auto index = verify_index(truncated, *spec).value();
     expect_same_result(reference, index);
 
     EXPECT_EQ(reference.total_tuples, 12);
@@ -199,8 +200,8 @@ TEST(Verify, ReferenceAndIndexAgreeOnRandomInstances) {
     std::mt19937_64 rng(1234567);
     for (int iteration = 0; iteration < 1000; ++iteration) {
         auto instance = make_random_instance(rng);
-        const auto reference = verify_reference(instance.array, instance.spec);
-        const auto index = verify_index(instance.array, instance.spec);
+        const auto reference = verify_reference(instance.array, instance.spec).value();
+        const auto index = verify_index(instance.array, instance.spec).value();
         expect_same_result(reference, index);
     }
 }
@@ -210,7 +211,7 @@ TEST(Verify, FastFindsFullCoverage) {
     ASSERT_TRUE(spec.has_value());
     const auto array = make_fully_covered_array();
 
-    const auto result = verify_fast(array, *spec);
+    const auto result = verify_fast(array, *spec).value();
     EXPECT_TRUE(result.is_covering());
     EXPECT_FALSE(result.first_missing.has_value());
 }
@@ -220,7 +221,7 @@ TEST(Verify, FastFindsAMissingTupleForATruncatedArray) {
     ASSERT_TRUE(spec.has_value());
     const auto truncated = make_truncated_array();
 
-    const auto result = verify_fast(truncated, *spec);
+    const auto result = verify_fast(truncated, *spec).value();
     ASSERT_FALSE(result.is_covering());
     ASSERT_TRUE(result.first_missing.has_value());
     // Columns {0,1} is the lexicographically first pair and is itself
@@ -234,8 +235,8 @@ TEST(Verify, FastAgreesWithIndexOnRandomInstances) {
     std::mt19937_64 rng(7654321);
     for (int iteration = 0; iteration < 1000; ++iteration) {
         auto instance = make_random_instance(rng);
-        const auto index = verify_index(instance.array, instance.spec);
-        const auto fast = verify_fast(instance.array, instance.spec);
+        const auto index = verify_index(instance.array, instance.spec).value();
+        const auto fast = verify_fast(instance.array, instance.spec).value();
 
         EXPECT_EQ(fast.is_covering(), index.missing.empty());
         if (!index.missing.empty()) {
@@ -301,7 +302,7 @@ namespace {
         for (std::size_t c = 0; c < k; ++c) {
             row[c] = static_cast<std::uint8_t>((bits >> (k - 1 - c)) & 1U);
         }
-        const bool in_a_hole = std::ranges::any_of(holes, [&](const auto& hole) {
+        const bool in_a_hole = std::ranges::any_of(holes, [&](const auto& hole) -> bool {
             const auto& [columns, values] = hole;
             for (std::size_t i = 0; i < columns.size(); ++i) {
                 if (row[columns[i]] != values[i]) {
@@ -344,10 +345,10 @@ void expect_genuine_failure(
 }
 
 void expect_fast_parallel_is_correct(const CoveringArray& array, const Spec& spec) {
-    const auto reference = verify_reference(array, spec);
+    const auto reference = verify_reference(array, spec).value();
     for (const auto threads : parallel_thread_counts) {
         SCOPED_TRACE(std::format("threads={}", threads));
-        const auto result = verify_fast_parallel(array, spec, threads);
+        const auto result = verify_fast_parallel(array, spec, threads).value();
         ASSERT_EQ(result.is_covering(), reference.missing.empty());
         if (!result.is_covering()) {
             expect_genuine_failure(array, spec, result, reference);
@@ -363,7 +364,7 @@ TEST(VerifyParallel, FastIsCorrectOnRandomInstances) {
     for (int iteration = 0; iteration < 300; ++iteration) {
         SCOPED_TRACE(std::format("iteration={}", iteration));
         auto instance = make_wide_random_instance(rng);
-        covering += verify_fast(instance.array, instance.spec).is_covering() ? 1 : 0;
+        covering += verify_fast(instance.array, instance.spec).value().is_covering() ? 1 : 0;
         expect_fast_parallel_is_correct(instance.array, instance.spec);
     }
     // Not a correctness check: guards against the generator drifting into
@@ -376,11 +377,11 @@ TEST(VerifyParallel, IndexMatchesSequentialOnRandomInstances) {
     std::mt19937_64 rng(12222026);
     for (int iteration = 0; iteration < 300; ++iteration) {
         auto instance = make_wide_random_instance(rng);
-        const auto sequential = verify_index(instance.array, instance.spec);
+        const auto sequential = verify_index(instance.array, instance.spec).value();
         for (const auto threads : parallel_thread_counts) {
             SCOPED_TRACE(std::format("iteration={} threads={}", iteration, threads));
             expect_same_result(
-                sequential, verify_index_parallel(instance.array, instance.spec, threads)
+                sequential, verify_index_parallel(instance.array, instance.spec, threads).value()
             );
         }
     }
@@ -394,7 +395,7 @@ TEST(VerifyParallel, FastReportsTheOnlyFailingSubsetWhenItIsLastInRankOrder) {
     ASSERT_TRUE(spec.has_value());
     for (const auto threads : parallel_thread_counts) {
         SCOPED_TRACE(std::format("threads={}", threads));
-        const auto result = verify_fast_parallel(array, *spec, threads);
+        const auto result = verify_fast_parallel(array, *spec, threads).value();
         ASSERT_FALSE(result.is_covering());
         EXPECT_EQ(result.first_missing->columns, (std::vector<std::size_t>{7, 8, 9}));
         EXPECT_EQ(result.first_missing->values, (std::vector<std::uint8_t>{1, 0, 1}));
@@ -405,7 +406,9 @@ TEST(VerifyParallel, FastReportsOneOfSeveralFailingSubsetsWithItsOwnMissingTuple
     // Holes at the first, a middle and the last subset: any of the three
     // may be reported, but always with that hole's own missing tuple.
     const std::vector<std::pair<std::vector<std::size_t>, std::vector<std::uint8_t>>> holes{
-        {{0, 1, 2}, {1, 1, 0}}, {{2, 5, 8}, {1, 1, 1}}, {{7, 8, 9}, {0, 0, 0}}
+        {{0, 1, 2}, {1, 1, 0}},
+        {{2, 5, 8}, {1, 1, 1}},
+        {{7, 8, 9}, {0, 0, 0}},
     };
     const auto array = make_binary_factorial_with_holes(10, holes);
     const auto spec = Spec::create(3, std::vector<std::uint8_t>(10, 2));
@@ -413,16 +416,16 @@ TEST(VerifyParallel, FastReportsOneOfSeveralFailingSubsetsWithItsOwnMissingTuple
     for (int repeat = 0; repeat < 20; ++repeat) {
         for (const auto threads : parallel_thread_counts) {
             SCOPED_TRACE(std::format("repeat={} threads={}", repeat, threads));
-            const auto result = verify_fast_parallel(array, *spec, threads);
+            const auto result = verify_fast_parallel(array, *spec, threads).value();
             ASSERT_FALSE(result.is_covering());
-            EXPECT_TRUE(std::ranges::any_of(holes, [&](const auto& hole) {
+            EXPECT_TRUE(std::ranges::any_of(holes, [&](const auto& hole) -> bool {
                 return hole.first == result.first_missing->columns &&
                        hole.second == result.first_missing->values;
             }));
         }
     }
     // And the full enumeration finds exactly the three holes, in rank order.
-    const auto index = verify_index_parallel(array, *spec, 4);
+    const auto index = verify_index_parallel(array, *spec, 4).value();
     ASSERT_EQ(index.missing.size(), 3U);
     for (std::size_t i = 0; i < holes.size(); ++i) {
         EXPECT_EQ(index.missing[i].columns, holes[i].first);
@@ -436,8 +439,8 @@ TEST(VerifyParallel, FastFindsFullCoverage) {
     ASSERT_TRUE(spec.has_value());
     for (const auto threads : parallel_thread_counts) {
         SCOPED_TRACE(std::format("threads={}", threads));
-        EXPECT_TRUE(verify_fast_parallel(array, *spec, threads).is_covering());
-        const auto index = verify_index_parallel(array, *spec, threads);
+        EXPECT_TRUE(verify_fast_parallel(array, *spec, threads).value().is_covering());
+        const auto index = verify_index_parallel(array, *spec, threads).value();
         EXPECT_TRUE(index.missing.empty());
         EXPECT_EQ(index.total_tuples, 210U * 16U); // C(10,4) * 2^4
     }
@@ -451,7 +454,7 @@ TEST(VerifyParallel, HandlesAWildcardColumnLikeTheSequentialVerifiers) {
     for (const auto threads : parallel_thread_counts) {
         SCOPED_TRACE(std::format("threads={}", threads));
         expect_same_result(
-            verify_index(array, *spec), verify_index_parallel(array, *spec, threads)
+            verify_index(array, *spec).value(), verify_index_parallel(array, *spec, threads).value()
         );
     }
 }
@@ -491,8 +494,10 @@ namespace {
 }
 
 constexpr std::array<detail::SubsetKernel, 4> kernels{
-    detail::SubsetKernel::automatic, detail::SubsetKernel::rows, detail::SubsetKernel::bitsets,
-    detail::SubsetKernel::bitsets_scalar
+    detail::SubsetKernel::automatic,
+    detail::SubsetKernel::rows,
+    detail::SubsetKernel::bitsets,
+    detail::SubsetKernel::bitsets_scalar,
 };
 
 constexpr std::array<unsigned, 3> kernel_thread_counts{1, 0, 4};
@@ -504,7 +509,7 @@ TEST(VerifyKernel, IndexMatchesTheReferenceForEveryKernelAndThreadCount) {
     for (int iteration = 0; iteration < 200; ++iteration) {
         SCOPED_TRACE(std::format("iteration={}", iteration));
         const auto instance = make_kernel_test_instance(rng);
-        const auto reference = verify_reference(instance.array, instance.spec);
+        const auto reference = verify_reference(instance.array, instance.spec).value();
         for (const auto kernel : kernels) {
             for (const auto threads : kernel_thread_counts) {
                 SCOPED_TRACE(
@@ -513,6 +518,7 @@ TEST(VerifyKernel, IndexMatchesTheReferenceForEveryKernelAndThreadCount) {
                 expect_same_result(
                     reference,
                     detail::verify_index_with(instance.array, instance.spec, threads, kernel)
+                        .value()
                 );
             }
         }
@@ -525,10 +531,12 @@ TEST(VerifyKernel, SequentialFastReportsTheSameTupleWithEveryKernel) {
         SCOPED_TRACE(std::format("iteration={}", iteration));
         const auto instance = make_kernel_test_instance(rng);
         const auto rows =
-            detail::verify_fast_with(instance.array, instance.spec, 1, detail::SubsetKernel::rows);
+            detail::verify_fast_with(instance.array, instance.spec, 1, detail::SubsetKernel::rows)
+                .value();
         for (const auto kernel : kernels) {
             SCOPED_TRACE(std::format("kernel={}", static_cast<int>(kernel)));
-            const auto result = detail::verify_fast_with(instance.array, instance.spec, 1, kernel);
+            const auto result =
+                detail::verify_fast_with(instance.array, instance.spec, 1, kernel).value();
             ASSERT_EQ(result.is_covering(), rows.is_covering());
             if (!rows.is_covering()) {
                 EXPECT_EQ(result.first_missing->columns, rows.first_missing->columns);
@@ -543,14 +551,15 @@ TEST(VerifyKernel, ParallelFastReportsAGenuineFailureWithEveryKernel) {
     for (int iteration = 0; iteration < 200; ++iteration) {
         SCOPED_TRACE(std::format("iteration={}", iteration));
         const auto instance = make_kernel_test_instance(rng);
-        const auto reference = verify_reference(instance.array, instance.spec);
+        const auto reference = verify_reference(instance.array, instance.spec).value();
         for (const auto kernel : kernels) {
             for (const auto threads : kernel_thread_counts) {
                 SCOPED_TRACE(
                     std::format("kernel={} threads={}", static_cast<int>(kernel), threads)
                 );
                 const auto result =
-                    detail::verify_fast_with(instance.array, instance.spec, threads, kernel);
+                    detail::verify_fast_with(instance.array, instance.spec, threads, kernel)
+                        .value();
                 ASSERT_EQ(result.is_covering(), reference.missing.empty());
                 if (!result.is_covering()) {
                     expect_genuine_failure(instance.array, instance.spec, result, reference);
@@ -568,13 +577,13 @@ TEST(VerifyKernel, BitsetsFindTheOnlyHoleOfAWideBinaryArray) {
     for (const auto threads : kernel_thread_counts) {
         SCOPED_TRACE(std::format("threads={}", threads));
         const auto fast =
-            detail::verify_fast_with(array, *spec, threads, detail::SubsetKernel::bitsets);
+            detail::verify_fast_with(array, *spec, threads, detail::SubsetKernel::bitsets).value();
         ASSERT_FALSE(fast.is_covering());
         EXPECT_EQ(fast.first_missing->columns, (std::vector<std::size_t>{2, 5, 9}));
         EXPECT_EQ(fast.first_missing->values, (std::vector<std::uint8_t>{0, 1, 1}));
 
         const auto index =
-            detail::verify_index_with(array, *spec, threads, detail::SubsetKernel::bitsets);
+            detail::verify_index_with(array, *spec, threads, detail::SubsetKernel::bitsets).value();
         ASSERT_EQ(index.missing.size(), 1U);
         EXPECT_EQ(index.missing.front().columns, (std::vector<std::size_t>{2, 5, 9}));
         EXPECT_EQ(index.missing.front().values, (std::vector<std::uint8_t>{0, 1, 1}));
@@ -603,9 +612,11 @@ class MessageCapturingSink final : public LogSink {
 [[nodiscard]] auto
 count_starting_with(const std::vector<std::string>& messages, std::string_view prefix)
     -> std::size_t {
-    return static_cast<std::size_t>(std::ranges::count_if(messages, [&](const std::string& m) {
-        return m.starts_with(prefix);
-    }));
+    return static_cast<std::size_t>(
+        std::ranges::count_if(messages, [&](const std::string& m) -> bool {
+            return m.starts_with(prefix);
+        })
+    );
 }
 
 } // namespace
@@ -617,8 +628,8 @@ TEST(VerifyLogging, LogsThePlanAndResultAtDebugLevel) {
 
     auto sink = std::make_shared<MessageCapturingSink>();
     set_log_sink(sink, LogLevel::debug);
-    [[maybe_unused]] const auto fast = verify_fast_parallel(array, *spec, 4);
-    [[maybe_unused]] const auto index = verify_index(array, *spec);
+    [[maybe_unused]] const auto fast = verify_fast_parallel(array, *spec, 4).value();
+    [[maybe_unused]] const auto index = verify_index(array, *spec).value();
     set_log_sink(nullptr);
 
     const auto messages = sink->messages();
@@ -645,7 +656,7 @@ TEST(VerifyLogging, LogsNothingAboveDebugLevel) {
 
     auto sink = std::make_shared<MessageCapturingSink>();
     set_log_sink(sink, LogLevel::info);
-    [[maybe_unused]] const auto fast = verify_fast_parallel(array, *spec);
+    [[maybe_unused]] const auto fast = verify_fast_parallel(array, *spec).value();
     set_log_sink(nullptr);
     EXPECT_TRUE(sink->messages().empty());
 }
@@ -720,11 +731,11 @@ TEST(VerifyCombination, AgreesWithIndexOnEveryCombinationOfRandomInstances) {
     std::mt19937_64 rng(31415926);
     for (int iteration = 0; iteration < 200; ++iteration) {
         auto instance = make_random_instance(rng);
-        const auto index = verify_index(instance.array, instance.spec);
+        const auto index = verify_index(instance.array, instance.spec).value();
         VerificationResult combined{.total_tuples = 0, .missing = {}};
         for_each_combination(
             instance.array.columns(), instance.spec.strength(),
-            [&](std::span<const std::size_t> columns) {
+            [&](std::span<const std::size_t> columns) -> void {
                 auto result = verify_combination(instance.array, instance.spec, columns);
                 ASSERT_TRUE(result.has_value());
                 combined.total_tuples += result->total_tuples;
@@ -733,6 +744,75 @@ TEST(VerifyCombination, AgreesWithIndexOnEveryCombinationOfRandomInstances) {
         );
         expect_same_result(index, combined);
     }
+}
+
+namespace {
+
+// Runs every verifier on a one-row array of zeros with these levels.
+auto expect_all_too_large(unsigned strength, const std::vector<std::uint8_t>& levels) -> void {
+    const auto spec = Spec::create(strength, levels);
+    ASSERT_TRUE(spec.has_value());
+    const CoveringArray array(1, levels.size());
+    const auto expect_too_large = [](const auto& result) -> void {
+        ASSERT_FALSE(result.has_value());
+        EXPECT_EQ(result.error().code, ErrorCode::too_large_to_verify);
+    };
+    expect_too_large(verify_reference(array, *spec));
+    expect_too_large(verify_index(array, *spec));
+    expect_too_large(verify_index_parallel(array, *spec, 4));
+    expect_too_large(verify_fast(array, *spec));
+    expect_too_large(verify_fast_parallel(array, *spec, 4));
+}
+
+} // namespace
+
+TEST(VerifyLimits, TooManyColumnCombinationsIsAnError) {
+    expect_all_too_large(6, std::vector<std::uint8_t>(10'000, 2)); // C(10000, 6) ~ 1.4e21
+}
+
+// 2^64 tuples used to wrap to 0, so this one row was "fully covering".
+TEST(VerifyLimits, TooManyTuplesPerCombinationIsAnError) {
+    expect_all_too_large(64, std::vector<std::uint8_t>(64, 2));
+}
+
+TEST(VerifyLimits, OneCombinationTooLargeAmongMixedLevelsIsAnError) {
+    std::vector<std::uint8_t> levels(20, 2);
+    for (const std::size_t column : {1U, 4U, 7U, 9U, 11U, 13U, 16U, 19U}) {
+        levels[column] = 255; // only choosing all eight exceeds 2^63
+    }
+    expect_all_too_large(8, levels);
+}
+
+// C(10000, 5) ~ 8.3e17 combinations fit, and so do 25^5 tuples each, but not
+// all of them together. Only the verifiers that count every tuple need that.
+TEST(VerifyLimits, FastVerifierOnlyNeedsTheCombinationCountToFit) {
+    const std::size_t columns = 10'000;
+    const auto spec = Spec::create(5, std::vector<std::uint8_t>(columns, 25));
+    ASSERT_TRUE(spec.has_value());
+    const CoveringArray array(1, columns);
+
+    const auto index = verify_index(array, *spec);
+    ASSERT_FALSE(index.has_value());
+    EXPECT_EQ(index.error().code, ErrorCode::too_large_to_verify);
+    const auto reference = verify_reference(array, *spec);
+    ASSERT_FALSE(reference.has_value());
+    EXPECT_EQ(reference.error().code, ErrorCode::too_large_to_verify);
+
+    for (const unsigned threads : {1U, 4U}) {
+        const auto fast = verify_fast_parallel(array, *spec, threads);
+        ASSERT_TRUE(fast.has_value());
+        EXPECT_FALSE(fast->is_covering());
+    }
+}
+
+TEST(VerifyLimits, CombinationWithTooManyTuplesIsAnError) {
+    const auto spec = Spec::create(2, std::vector<std::uint8_t>(64, 2));
+    ASSERT_TRUE(spec.has_value());
+    std::vector<std::size_t> columns(64);
+    std::ranges::iota(columns, std::size_t{0});
+    const auto result = verify_combination(CoveringArray(1, 64), *spec, columns);
+    ASSERT_FALSE(result.has_value());
+    EXPECT_EQ(result.error().code, ErrorCode::too_large_to_verify);
 }
 
 } // namespace covarray

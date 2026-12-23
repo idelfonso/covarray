@@ -5,6 +5,8 @@
 #include <array>
 #include <cstddef>
 #include <cstdint>
+#include <limits>
+#include <optional>
 #include <span>
 #include <utility>
 #include <vector>
@@ -135,6 +137,37 @@ TEST(TupleRanking, UnrankStaysWithinEachColumnsLevel) {
             }
         }
     }
+}
+
+TEST(CheckedBinomial, IsExactUpToTheLargestValueThatFits) {
+    // C(67, 33) is just below 2^64; computing it
+    // without dividing first would overflow on the way.
+    EXPECT_EQ(checked_binomial(67, 33), 14'226'520'737'620'288'370ULL);
+    EXPECT_EQ(checked_binomial(68, 34), std::nullopt);
+    EXPECT_EQ(checked_binomial(10'000, 5), 832'500'291'625'002'000ULL);
+    EXPECT_EQ(checked_binomial(10'000, 6), std::nullopt);
+    EXPECT_EQ(checked_binomial(3, 5), 0U);
+}
+
+TEST(CheckedBinomial, MatchesPascalsRuleWithOverflow) {
+    constexpr auto max = std::numeric_limits<std::uint64_t>::max();
+    std::vector<std::optional<std::uint64_t>> row{1};
+    for (std::uint64_t n = 1; n <= 200; ++n) {
+        std::vector<std::optional<std::uint64_t>> next(n + 1, 1);
+        for (std::uint64_t k = 1; k < n; ++k) {
+            const auto a = row[k - 1];
+            const auto b = row[k];
+            next[k] = (a && b && *a <= max - *b) ? std::optional{*a + *b} : std::nullopt;
+        }
+        for (std::uint64_t k = 0; k <= n; ++k) {
+            ASSERT_EQ(checked_binomial(n, k), next[k]) << "n=" << n << " k=" << k;
+        }
+        row = std::move(next);
+    }
+}
+
+TEST(Binomial, SaturatesInsteadOfWrapping) {
+    EXPECT_EQ(binomial(10'000, 6), std::numeric_limits<std::uint64_t>::max());
 }
 
 } // namespace covarray

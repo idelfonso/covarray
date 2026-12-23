@@ -3,8 +3,7 @@
 This note fixes the project-wide convention for the plain-text covering
 array files covarray reads and writes. The convention is settled before
 any parser is built against it. It covers the text format only; CSV,
-JSON, and the versioned binary format (Tue Dec 1, #12) are separate,
-later formats.
+JSON, and the [versioned binary format](ca-binary-format.md) are separate.
 
 ## File naming
 

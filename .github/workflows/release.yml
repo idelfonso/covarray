@@ -1,0 +1,235 @@
+name: Release
+
+# Builds the CLI for each platform and, for a v* tag, publishes them as a
+# GitHub Release with checksums, an SBOM and signed attestations.
+#
+# Everything but the attestations and the publishing also runs as a dry run:
+# on pull requests that touch the packaging, and by hand (workflow_dispatch).
+on:
+  push:
+    tags: ["v*"]
+  pull_request:
+    paths:
+      - .github/workflows/release.yml
+      - scripts/package_cli.sh
+      - scripts/make_sbom.py
+      - CHANGELOG.md
+      - CMakeLists.txt
+      - vcpkg.json
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  # Never cut off a real release halfway.
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+permissions:
+  contents: read
+  packages: read
+
+env:
+  VCPKG_DEFAULT_BINARY_CACHE: ${{ github.workspace }}/.vcpkg-cache
+
+jobs:
+  linux:
+    name: build (linux-x86_64)
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/idelfonso/covarray-dev:sha-d74c8da
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+      options: --user root
+    steps:
+      - uses: actions/checkout@v5
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      # GCC 16's libstdc++ is newer than any distribution's, so it's linked
+      # statically; glibc stays dynamic.
+      - name: Build and package
+        run: |
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          scripts/package_cli.sh linux-x86_64 \
+            -DCMAKE_EXE_LINKER_FLAGS="-static-libstdc++ -static-libgcc"
+
+      - name: SBOM
+        run: |
+          version=$(sed -n 's/^    VERSION \([0-9.]*\)$/\1/p' CMakeLists.txt)
+          scripts/make_sbom.py "$version" build/release/vcpkg_installed/x64-linux/share \
+            > "dist/covarray-$version.spdx.json"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-linux-x86_64
+          path: dist/*
+          if-no-files-found: error
+
+  macos:
+    name: build (macos-arm64)
+    runs-on: macos-latest
+    env:
+      MACOSX_DEPLOYMENT_TARGET: "14.0"
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Install Ninja and vcpkg
+        run: |
+          brew install ninja
+          git clone --depth 1 https://github.com/microsoft/vcpkg.git "$RUNNER_TEMP/vcpkg"
+          "$RUNNER_TEMP/vcpkg/bootstrap-vcpkg.sh" -disableMetrics
+          echo "VCPKG_ROOT=$RUNNER_TEMP/vcpkg" >> "$GITHUB_ENV"
+
+      - name: Build and package
+        run: |
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          scripts/package_cli.sh macos-arm64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-macos-arm64
+          path: dist/*
+          if-no-files-found: error
+
+  windows:
+    name: build (windows-x86_64)
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+
+      # Puts cl.exe and the Windows SDK on PATH, for the Ninja generator.
+      - uses: ilammy/msvc-dev-cmd@v1
+
+      # The static runtime, so no Visual C++ redistributable is needed.
+      - name: Build and package
+        shell: bash
+        env:
+          CC: cl
+          CXX: cl
+        run: |
+          export VCPKG_ROOT="$VCPKG_INSTALLATION_ROOT"
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          scripts/package_cli.sh windows-x86_64 -DCMAKE_MSVC_RUNTIME_LIBRARY=MultiThreaded
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist-windows-x86_64
+          path: dist/*
+          if-no-files-found: error
+
+  # Runs each packaged CLI on a plain runner, without the build's toolchain.
+  smoke-test:
+    name: smoke test (${{ matrix.platform }})
+    needs: [linux, macos, windows]
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: linux-x86_64
+            runner: ubuntu-24.04
+          - platform: macos-arm64
+            runner: macos-latest
+          - platform: windows-x86_64
+            runner: windows-latest
+    runs-on: ${{ matrix.runner }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist-${{ matrix.platform }}
+          path: dist
+      - name: Unpack and run
+        run: |
+          cd dist
+          if [ "$RUNNER_OS" = Windows ]; then 7z x -bso0 ./*.zip; else tar -xzf ./*.tar.gz; fi
+          cd covarray-*-${{ matrix.platform }}
+          ls -l
+          ./covarray --version
+          ./covarray verify "$GITHUB_WORKSPACE/data/ipogf/t3_v2_k6_N14.txt" --index
+
+  # Checks everything a release needs, and collects the files to publish.
+  assemble:
+    name: assemble
+    needs: smoke-test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+
+      - name: Check the version and write the release notes
+        run: |
+          version=$(sed -n 's/^    VERSION \([0-9.]*\)$/\1/p' CMakeLists.txt)
+          if [ "$GITHUB_REF_TYPE" = tag ] && [ "$GITHUB_REF_NAME" != "v$version" ]; then
+            echo "::error::Tag $GITHUB_REF_NAME doesn't match version $version in CMakeLists.txt"
+            exit 1
+          fi
+          # The version's own section of the changelog, without its heading.
+          awk -v heading="## [$version]" '
+            index($0, heading) == 1 { found = 1; next }
+            /^## \[/ || /^\[[^]]*\]: / { found = 0 }
+            found' CHANGELOG.md > release-notes.md
+          if ! grep -q '[^[:space:]]' release-notes.md; then
+            echo "::error::CHANGELOG.md has no section for $version"
+            exit 1
+          fi
+          cat release-notes.md
+
+      - name: Checksums
+        run: |
+          cd dist
+          sha256sum -- * > ../SHA256SUMS
+          mv ../SHA256SUMS .
+          cat SHA256SUMS
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: release
+          path: |
+            dist
+            release-notes.md
+          if-no-files-found: error
+
+  publish:
+    name: publish
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    needs: assemble
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: release
+
+      - name: Attest the build provenance
+        uses: actions/attest@v4
+        with:
+          subject-checksums: dist/SHA256SUMS
+
+      - name: Find the SBOM
+        id: sbom
+        run: echo "path=$(ls dist/*.spdx.json)" >> "$GITHUB_OUTPUT"
+
+      - name: Attest the SBOM
+        uses: actions/attest@v4
+        with:
+          subject-path: |
+            dist/*.tar.gz
+            dist/*.zip
+          sbom-path: ${{ steps.sbom.outputs.path }}
+
+      - name: Create the GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" dist/* \
+            --verify-tag --title "covarray $GITHUB_REF_NAME" --notes-file release-notes.md

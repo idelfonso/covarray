@@ -11,6 +11,7 @@
 #include <cassert>
 #include <chrono>
 #include <format>
+#include <functional>
 #include <iterator>
 #include <limits>
 #include <span>
@@ -23,7 +24,7 @@
 // so the library still runs on x86-64 CPUs without AVX2, and still builds
 // elsewhere (where the scalar path is the only one).
 #if (defined(__x86_64__) || defined(__i386__)) && (defined(__GNUC__) || defined(__clang__))
-#define COVARRAY_HAVE_AVX2_KERNEL 1
+#define COVARRAY_HAVE_AVX2_KERNEL 1 // NOLINT(cppcoreguidelines-macro-usage): used in #if
 #include <immintrin.h>
 #else
 #define COVARRAY_HAVE_AVX2_KERNEL 0
@@ -40,6 +41,84 @@ namespace {
         total *= level;
     }
     return total;
+}
+
+// The most combinations of columns, or value tuples, the verifiers accept:
+// half the range of `std::uint64_t`, so that rounding a count up (to whole
+// chunks or bitset words) can't overflow either.
+constexpr auto max_verifiable = std::numeric_limits<std::uint64_t>::max() / 2;
+
+[[nodiscard]] auto too_large(std::string message) -> std::unexpected<Error> {
+    return std::unexpected(
+        Error{.code = ErrorCode::too_large_to_verify, .message = std::move(message)}
+    );
+}
+
+// Whether `product_of_levels(levels)` is at most `max_verifiable`.
+[[nodiscard]] auto tuple_count_fits(std::span<const std::uint8_t> levels) noexcept -> bool {
+    std::uint64_t total = 1;
+    for (const auto level : levels) {
+        if (level != 0 && total > max_verifiable / level) {
+            return false;
+        }
+        total *= level;
+    }
+    return true;
+}
+
+// The number of t-subsets of columns, or an `Error` if there are more than
+// `max_verifiable`, or if some t-subset has more value tuples than that.
+[[nodiscard]] auto count_subsets(const Spec& spec) -> std::expected<std::uint64_t, Error> {
+    const auto t = spec.strength();
+    const auto subsets = checked_binomial(spec.columns(), t);
+    if (!subsets || *subsets > max_verifiable) {
+        return too_large(
+            std::format(
+                "too many combinations to verify: choosing {} of {} columns gives more than 2^63",
+                t, spec.columns()
+            )
+        );
+    }
+    // The t largest levels have the most tuples.
+    std::vector<std::uint8_t> largest(t);
+    std::ranges::partial_sort_copy(spec.levels(), largest, std::ranges::greater{});
+    if (!tuple_count_fits(largest)) {
+        return too_large(
+            std::format("too many value tuples to verify: {} columns can take more than 2^63", t)
+        );
+    }
+    return *subsets;
+}
+
+// Checks that the value tuples of all t-subsets together, which is
+// `VerificationResult::total_tuples`, are at most `max_verifiable`.
+[[nodiscard]] auto check_total_tuples(const Spec& spec) -> std::expected<void, Error> {
+    const auto levels = spec.levels();
+    const std::size_t n = levels.size();
+    const std::size_t t = spec.strength();
+    // sums[j]: the number of tuples over all j-subsets of the columns so far.
+    std::vector<std::uint64_t> sums(t + 1, 0);
+    sums[0] = 1;
+    for (std::size_t i = 0; i < n; ++i) {
+        // Only the sizes that can still grow to t with the columns left. Each
+        // of those sums is at most the final one, so exceeding the limit here
+        // means the total does too.
+        const auto left = n - i - 1;
+        const auto smallest = std::max<std::size_t>(t > left ? t - left : 0, 1);
+        for (std::size_t j = std::min(i + 1, t); j >= smallest; --j) {
+            if (sums[j - 1] > (max_verifiable - sums[j]) / levels[i]) {
+                return too_large(
+                    std::format(
+                        "too many value tuples to verify: more than 2^63 over all combinations "
+                        "of {} of {} columns",
+                        t, n
+                    )
+                );
+            }
+            sums[j] += sums[j - 1] * levels[i];
+        }
+    }
+    return {};
 }
 
 [[nodiscard]] auto
@@ -164,6 +243,7 @@ auto prepare_weights(SubsetScratch& scratch) -> void {
 // "full" with a single compare; larger ones use a word array and count
 // newly set bits.
 template <bool StopWhenFull>
+// NOLINTNEXTLINE(readability-function-cognitive-complexity): two plain loops
 auto mark_covered(
     const CoveringArray& array, std::span<const std::size_t> columns, std::uint64_t total,
     SubsetScratch& scratch
@@ -317,8 +397,11 @@ intersects_avx2(const std::uint64_t* a, const std::uint64_t* b, std::size_t word
     -> bool {
     static_assert(bitset_block * sizeof(std::uint64_t) == sizeof(__m256i));
     for (std::size_t w = 0; w < words; w += bitset_block) {
+        // The intrinsics take __m256i pointers.
+        // NOLINTBEGIN(cppcoreguidelines-pro-type-reinterpret-cast)
         const auto va = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(a + w));
         const auto vb = _mm256_loadu_si256(reinterpret_cast<const __m256i*>(b + w));
+        // NOLINTEND(cppcoreguidelines-pro-type-reinterpret-cast)
         if (_mm256_testz_si256(va, vb) == 0) {
             return true;
         }
@@ -327,7 +410,7 @@ intersects_avx2(const std::uint64_t* a, const std::uint64_t* b, std::size_t word
 }
 
 [[nodiscard]] auto cpu_has_avx2() noexcept -> bool {
-    static const bool has_avx2 = __builtin_cpu_supports("avx2") != 0;
+    static const bool has_avx2 = static_cast<int>(__builtin_cpu_supports("avx2")) != 0;
     return has_avx2;
 }
 #else
@@ -455,8 +538,8 @@ __attribute__((target("avx2"))) auto scan_bitset_tuples_avx2(
 // + 1)` of the way down, so a tuple costs that fraction of the bitset's
 // blocks, and at least one. Fitted to bench/ (see bench/README.md): this
 // picks the faster kernel on every instance there, from binary arrays
-// (bitsets up to 7x faster) to orthogonal arrays, where every tuple
-// appears exactly once (rows up to 5x faster at v=23).
+// (bitsets win) to orthogonal arrays with a large v, where every tuple
+// appears exactly once (rows win).
 [[nodiscard]] auto bitsets_are_cheaper(
     std::uint64_t total, std::size_t t, std::size_t rows, std::size_t words
 ) noexcept -> bool {
@@ -647,7 +730,7 @@ constexpr std::uint64_t chunks_per_thread = 16;
 // kernel time, against tens of microseconds to start and join a thread.
 // Measured (bench/): the 1,771-subset, 95-row `t3_v3_k23_N95` (~170k
 // projections) ran faster sequentially than on any number of threads.
-constexpr std::uint64_t min_auto_work_per_thread = std::uint64_t{1} << 18;
+constexpr std::uint64_t min_auto_work_per_thread = std::uint64_t{1} << 18U;
 
 [[nodiscard]] auto resolve_threads(unsigned threads, std::uint64_t total_subsets, std::size_t rows)
     -> unsigned {
@@ -655,7 +738,10 @@ constexpr std::uint64_t min_auto_work_per_thread = std::uint64_t{1} << 18;
         return threads;
     }
     const unsigned hardware = std::max(1U, std::thread::hardware_concurrency());
-    const auto work = total_subsets * std::max<std::uint64_t>(rows, 1);
+    const auto rows_per_subset = std::max<std::uint64_t>(rows, 1);
+    const auto work = total_subsets > max_verifiable / rows_per_subset
+                          ? max_verifiable
+                          : total_subsets * rows_per_subset;
     const auto affordable = std::max<std::uint64_t>(work / min_auto_work_per_thread, 1);
     return static_cast<unsigned>(std::min<std::uint64_t>(hardware, affordable));
 }
@@ -717,8 +803,12 @@ auto run_chunks(const ChunkPlan& plan, std::size_t n, std::size_t t, OnChunk on_
 
 } // namespace
 
-auto verify_reference(const CoveringArray& array, const Spec& spec) -> VerificationResult {
+auto verify_reference(const CoveringArray& array, const Spec& spec)
+    -> std::expected<VerificationResult, Error> {
     assert(array.columns() == spec.columns());
+    if (const auto fits = check_total_tuples(spec); !fits) {
+        return std::unexpected(fits.error());
+    }
     const auto levels = spec.levels();
     const auto rows = array.rows();
 
@@ -844,16 +934,17 @@ namespace detail {
 
 auto verify_fast_with(
     const CoveringArray& array, const Spec& spec, unsigned threads, SubsetKernel kernel
-) -> FastVerificationResult {
+) -> std::expected<FastVerificationResult, Error> {
     assert(array.columns() == spec.columns());
     const auto levels = spec.levels();
     const auto n = array.columns();
     const auto t = spec.strength();
 
-    const auto total_subsets = binomial(static_cast<unsigned>(n), t);
-    if (total_subsets == 0) {
-        return FastVerificationResult{.first_missing = std::nullopt};
+    const auto subsets = count_subsets(spec);
+    if (!subsets) {
+        return std::unexpected(subsets.error());
     }
+    const auto total_subsets = *subsets;
     const auto started = std::chrono::steady_clock::now();
     const KernelContext context(array, levels, t, kernel);
     const auto plan = plan_chunks(total_subsets, threads, array.rows());
@@ -910,15 +1001,19 @@ auto verify_fast_with(
 
 auto verify_index_with(
     const CoveringArray& array, const Spec& spec, unsigned threads, SubsetKernel kernel
-) -> VerificationResult {
+) -> std::expected<VerificationResult, Error> {
     assert(array.columns() == spec.columns());
     const auto levels = spec.levels();
     const auto n = array.columns();
     const auto t = spec.strength();
 
-    const auto total_subsets = binomial(static_cast<unsigned>(n), t);
-    if (total_subsets == 0) {
-        return VerificationResult{.total_tuples = 0, .missing = {}};
+    const auto subsets = count_subsets(spec);
+    if (!subsets) {
+        return std::unexpected(subsets.error());
+    }
+    const auto total_subsets = *subsets;
+    if (const auto fits = check_total_tuples(spec); !fits) {
+        return std::unexpected(fits.error());
     }
     const auto started = std::chrono::steady_clock::now();
     const KernelContext context(array, levels, t, kernel);
@@ -978,21 +1073,23 @@ auto verify_index_with(
 
 } // namespace detail
 
-auto verify_index(const CoveringArray& array, const Spec& spec) -> VerificationResult {
+auto verify_index(const CoveringArray& array, const Spec& spec)
+    -> std::expected<VerificationResult, Error> {
     return detail::verify_index_with(array, spec, 1, detail::SubsetKernel::automatic);
 }
 
-auto verify_fast(const CoveringArray& array, const Spec& spec) -> FastVerificationResult {
+auto verify_fast(const CoveringArray& array, const Spec& spec)
+    -> std::expected<FastVerificationResult, Error> {
     return detail::verify_fast_with(array, spec, 1, detail::SubsetKernel::automatic);
 }
 
 auto verify_fast_parallel(const CoveringArray& array, const Spec& spec, unsigned threads)
-    -> FastVerificationResult {
+    -> std::expected<FastVerificationResult, Error> {
     return detail::verify_fast_with(array, spec, threads, detail::SubsetKernel::automatic);
 }
 
 auto verify_index_parallel(const CoveringArray& array, const Spec& spec, unsigned threads)
-    -> VerificationResult {
+    -> std::expected<VerificationResult, Error> {
     return detail::verify_index_with(array, spec, threads, detail::SubsetKernel::automatic);
 }
 
@@ -1030,6 +1127,14 @@ auto verify_combination(
     // Written the plain way on purpose (see the header): its own
     // `vector<bool>` and `rank_tuple`, not the shared kernel.
     const auto subset_levels = levels_for(spec.levels(), columns);
+    if (!tuple_count_fits(subset_levels)) {
+        return too_large(
+            std::format(
+                "too many value tuples to verify: {} columns can take more than 2^63",
+                columns.size()
+            )
+        );
+    }
     const auto total = product_of_levels(subset_levels);
     std::vector<bool> covered(total, false);
     std::vector<std::uint8_t> values(columns.size());

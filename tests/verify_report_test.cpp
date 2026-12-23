@@ -19,7 +19,7 @@ namespace {
 [[nodiscard]] auto make_fully_covered_array() -> CoveringArray {
     CoveringArray array(4, 3);
     const std::array<std::array<std::uint8_t, 3>, 4> rows{
-        {{0, 0, 0}, {0, 1, 1}, {1, 0, 1}, {1, 1, 0}}
+        {{0, 0, 0}, {0, 1, 1}, {1, 0, 1}, {1, 1, 0}},
     };
     for (std::size_t r = 0; r < 4; ++r) {
         for (std::size_t c = 0; c < 3; ++c) {
@@ -46,7 +46,7 @@ TEST(VerifyReport, FullyCoveringArrayReportsNoMissingTuples) {
     auto spec = Spec::create(2, {2, 2, 2});
     ASSERT_TRUE(spec.has_value());
     const auto array = make_fully_covered_array();
-    const auto result = verify_index(array, *spec);
+    const auto result = verify_index(array, *spec).value();
 
     const auto report = write_verification_report(array, *spec, result);
 
@@ -61,7 +61,7 @@ TEST(VerifyReport, TruncatedArrayListsEachMissingTupleGroupedByColumns) {
     auto spec = Spec::create(2, {2, 2, 2});
     ASSERT_TRUE(spec.has_value());
     const auto truncated = make_truncated_array();
-    const auto result = verify_index(truncated, *spec);
+    const auto result = verify_index(truncated, *spec).value();
     ASSERT_EQ(result.missing.size(), 3);
 
     const auto report = write_verification_report(truncated, *spec, result);

@@ -10,6 +10,7 @@
 #include <string>
 #include <string_view>
 #include <utility>
+#include <vector>
 
 #include "args.hpp"
 #include "commands.hpp"
@@ -38,7 +39,9 @@ class TempFile {
     }
 
     TempFile(const TempFile&) = delete;
+    TempFile(TempFile&&) = delete;
     auto operator=(const TempFile&) -> TempFile& = delete;
+    auto operator=(TempFile&&) -> TempFile& = delete;
 
     [[nodiscard]] auto path() const -> std::string {
         return path_.string();
@@ -283,6 +286,21 @@ TEST(CliCommands, VerifyWritesMissingTuplesWithTheReferenceVerifier) {
     std::filesystem::remove(report_path, ignored);
 }
 
+TEST(CliCommands, VerifyRejectsAnArrayTooLargeToVerify) {
+    std::string row = "0";
+    for (int column = 1; column < 64; ++column) {
+        row += " 0";
+    }
+    const TempFile file("txt", "1 64 2^64 64\n" + row + "\n");
+    for (const auto method : {VerifyMethod::fast, VerifyMethod::index, VerifyMethod::reference}) {
+        VerifyOptions options;
+        options.method = method;
+        const auto result = run_verify(file.path(), options);
+        EXPECT_EQ(result.code, ExitCode::usage_error);
+        EXPECT_NE(result.message.find("too many"), std::string::npos);
+    }
+}
+
 TEST(CliCommands, VerifyRejectsCombiningFastWithMissingTuplesOutput) {
     const TempFile file("txt", fully_covered_text);
     VerifyOptions options;
@@ -324,10 +342,17 @@ TEST(CliArgs, TopLevelHelpFlagPrintsHelpWithoutRequiringASubcommand) {
 TEST(CliArgs, TopLevelUsageListsEverySubcommandOption) {
     // With no arguments too: that's a usage error, but prints the same text.
     for (const auto& outcome : {parse_args({"--help"}), parse_args({})}) {
-        for (const std::string_view option :
-             {"-t,--strength N", "--fast", "--index", "--reference", "-j,--threads N",
-              "-o,--missing-tuples FILE", "--log-level LEVEL", "covarray info <file>",
-              "--version"}) {
+        for (const std::string_view option : {
+                 "-t,--strength N",
+                 "--fast",
+                 "--index",
+                 "--reference",
+                 "-j,--threads N",
+                 "-o,--missing-tuples FILE",
+                 "--log-level LEVEL",
+                 "covarray info <file>",
+                 "--version",
+             }) {
             EXPECT_NE(outcome.text.find(option), std::string::npos) << option;
         }
     }
@@ -451,7 +476,7 @@ TEST(CliArgs, VerifyHelpFlagPrintsHelpInsteadOfParsing) {
 }
 
 TEST(CliArgs, VerifyParsesEachMethodFlag) {
-    const std::pair<std::string, VerifyMethod> cases[] = {
+    const std::vector<std::pair<std::string, VerifyMethod>> cases{
         {"--fast", VerifyMethod::fast},
         {"--index", VerifyMethod::index},
         {"--reference", VerifyMethod::reference},

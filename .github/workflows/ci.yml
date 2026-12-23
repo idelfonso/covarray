@@ -299,9 +299,8 @@ jobs:
             -print0 2>/dev/null | xargs -0 --no-run-if-empty clang-format --dry-run --Werror
 
   clang-tidy:
-    name: clang-tidy (changed files)
+    name: clang-tidy
     runs-on: ubuntu-24.04
-    continue-on-error: true
     container:
       image: ghcr.io/idelfonso/covarray-dev:sha-d74c8da
       credentials:
@@ -310,8 +309,6 @@ jobs:
       options: --user root
     steps:
       - uses: actions/checkout@v5
-        with:
-          fetch-depth: 0
       - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
 
       - name: Cache vcpkg binaries
@@ -330,20 +327,45 @@ jobs:
           mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
           cmake --preset dev
 
-      - name: Run clang-tidy on changed files
+      # bench/ and fuzz/ are only built by their own presets, so the dev
+      # preset's compile_commands.json has no entries for them.
+      - name: Run clang-tidy
         run: |
-          base="${{ github.event.pull_request.base.sha || github.event.before }}"
-          if [ -z "$base" ] || ! git cat-file -e "$base" 2>/dev/null; then
-            base=$(git rev-parse HEAD~1)
-          fi
-          # bench/ and fuzz/ are only built by their own presets (bench,
-          # fuzz), so the dev preset's compile_commands.json has no entries
-          # for them, and their dependencies (Google Benchmark, libFuzzer)
-          # aren't available here: clang-tidy would fail on a missing header.
-          git diff --name-only --diff-filter=ACMR "$base" HEAD -- '*.cpp' '*.hpp' '*.h' '*.cc' \
-            ':!bench/**' ':!fuzz/**' > changed_files.txt || true
-          if [ -s changed_files.txt ]; then
-            xargs -a changed_files.txt clang-tidy -p build/dev
-          else
-            echo "No changed C++ files."
-          fi
+          git ls-files 'src/*.cpp' 'apps/*.cpp' 'tests/*.cpp' \
+            | xargs -P "$(nproc)" -n 1 clang-tidy -p build/dev --quiet
+
+  coverage:
+    name: coverage
+    runs-on: ubuntu-24.04
+    container:
+      image: ghcr.io/idelfonso/covarray-dev:sha-d74c8da
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+      options: --user root
+    env:
+      CODECOV_TOKEN: ${{ secrets.CODECOV_TOKEN }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+
+      - name: Cache vcpkg binaries
+        uses: actions/cache@v4
+        with:
+          path: ${{ env.VCPKG_DEFAULT_BINARY_CACHE }}
+          key: vcpkg-clang-23-${{ hashFiles('vcpkg.json', 'vcpkg-configuration.json') }}
+          restore-keys: vcpkg-clang-23-
+
+      - name: Test with coverage (at least 85% of lines)
+        run: |
+          mkdir -p "$VCPKG_DEFAULT_BINARY_CACHE"
+          scripts/coverage.sh 85
+
+      # Skipped until the CODECOV_TOKEN secret exists, and on pull requests
+      # from forks, which can't read it.
+      - name: Upload to Codecov
+        if: env.CODECOV_TOKEN != ''
+        uses: codecov/codecov-action@v7
+        with:
+          files: build/coverage/coverage.lcov
+          disable_search: true

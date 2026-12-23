@@ -43,8 +43,10 @@ if (!parsed) {
     // parsed.error().message says what's wrong, and where
 }
 const auto result = covarray::verify_fast(parsed->array, parsed->spec);
-if (!result.is_covering()) {
-    // result.first_missing: the columns and values of one uncovered tuple
+if (!result) {
+    // result.error(): the array is too large to verify
+} else if (!result->is_covering()) {
+    // result->first_missing: the columns and values of one uncovered tuple
 }
 ```
 

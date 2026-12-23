@@ -4,7 +4,9 @@
 
 #include <cstdint>
 #include <format>
+#include <limits>
 #include <span>
+#include <string>
 #include <vector>
 
 #include "format_support.hpp"
@@ -14,6 +16,12 @@ namespace covarray {
 using namespace format_support;
 
 namespace {
+
+// `value` for an error message. Arrays and objects are only named: `dump()`
+// recurses into them, so a deeply nested one would overflow the stack.
+[[nodiscard]] auto describe(const nlohmann::json& value) -> std::string {
+    return value.is_structured() ? value.type_name() : value.dump();
+}
 
 [[nodiscard]] auto require_unsigned_field(const nlohmann::json& doc, const std::string& key)
     -> std::expected<std::uint64_t, Error> {
@@ -60,7 +68,7 @@ namespace {
                         .code = ErrorCode::invalid_symbol,
                         .message = std::format(
                             "row {} column {} has invalid symbol '{}' for level {}", r, c,
-                            cell.dump(), levels[c]
+                            describe(cell), levels[c]
                         ),
                     }
                 );
@@ -97,6 +105,14 @@ auto read_json_format(std::string_view text) -> std::expected<ParsedCoveringArra
         if (!strength) {
             return std::unexpected(strength.error());
         }
+        if (*strength > std::numeric_limits<unsigned>::max()) {
+            return std::unexpected(
+                Error{
+                    .code = ErrorCode::invalid_strength,
+                    .message = std::format("strength {} is out of range", *strength),
+                }
+            );
+        }
 
         const auto levels_json = require_array_field(doc, "levels");
         if (!levels_json) {
@@ -114,7 +130,7 @@ auto read_json_format(std::string_view text) -> std::expected<ParsedCoveringArra
         levels.reserve((*levels_json)->size());
         for (const auto& level : **levels_json) {
             if (!level.is_number_unsigned() || level.get<std::uint64_t>() > 255) {
-                return malformed(std::format("invalid level '{}'", level.dump()));
+                return malformed(std::format("invalid level '{}'", describe(level)));
             }
             levels.push_back(static_cast<std::uint8_t>(level.get<unsigned>()));
         }

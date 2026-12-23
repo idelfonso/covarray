@@ -20,6 +20,8 @@ cmake --workflow --preset dev
 
 Other presets: `release`, `asan-ubsan` (run this one before opening a PR —
 CI requires it to pass), `coverage`, `fuzz` (see `fuzz/README.md`).
+`scripts/coverage.sh` runs the `coverage` preset and prints line coverage; CI
+requires at least 85%.
 
 **Clang note:** if a preset resolves to Clang instead of GCC on your
 machine, it needs `--gcc-toolchain=/usr/local` in its `CMAKE_CXX_FLAGS`/
@@ -35,12 +37,25 @@ on which compiler CMake's default search resolves to on your system.
 - Run `pre-commit run --all-files` (installed automatically by the dev
   container's `postCreateCommand`).
 - Make sure `cmake --workflow --preset asan-ubsan` passes.
+- CI also runs clang-tidy on everything but `bench/` and `fuzz/`, and any
+  warning fails it. To run it on one file, after configuring the `dev` preset:
+  `clang-tidy -p build/dev src/verify.cpp`.
 - Keep PRs scoped to one change — `main` only takes squash merges.
 
 ## Commit messages
 
 Short, imperative subject line. Explain *why* in the body when it isn't
 obvious from the diff.
+
+## Releasing
+
+1. Set the version in `CMakeLists.txt` and `vcpkg.json`, and the release date in
+   `CHANGELOG.md`.
+2. The pull request runs `release.yml` as a dry run: it builds, packages and
+   smoke-tests the CLI on every platform, without publishing.
+3. After merging, tag the commit on `main` and push the tag
+   (`git tag -a v0.1.0 -m "covarray 0.1.0" && git push origin v0.1.0`). The same
+   workflow then publishes the GitHub Release.
 
 ## Architecture decisions
 

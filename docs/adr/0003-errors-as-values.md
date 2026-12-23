@@ -34,7 +34,9 @@ This only covers *input-dependent* failures — a bad `Spec`, a malformed
 file, an out-of-range symbol. A precondition violation (calling a function
 with an argument the type system could have ruled out, a logic bug) is still
 a bug, not a value to hand back to the caller, and stays an assertion or
-`std::unreachable()`, not an `Error`.
+`std::unreachable()`, not an `Error`. The one exception thrown on purpose is
+for such a bug: `CoveringArray::at()`, like `std::vector::at()`, throws
+`std::out_of_range` for an index outside the array.
 
 Composing fallible calls uses early return on `!result`
 (`if (auto r = f(); !r) { return std::unexpected(r.error()); }`) throughout

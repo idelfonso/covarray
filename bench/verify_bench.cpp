@@ -8,7 +8,9 @@
 // - `verify_fast` and `verify_index`, sequential;
 // - `verify_fast_parallel` and `verify_index_parallel` with the automatic
 //   thread count (`threads:auto`), and at 1, 2, 4, ... threads up to
-//   `std::thread::hardware_concurrency()` (thread scaling).
+//   `std::thread::hardware_concurrency()` (thread scaling);
+// - each per-subset kernel forced (`-rows`, `-bitsets`, `-bitsets-scalar`),
+//   on one thread and on every hardware thread.
 //
 // Wall-clock time (`UseRealTime`) is what's reported, since the parallel
 // verifiers' work happens on pool threads the main thread's CPU time
@@ -131,9 +133,7 @@ struct Instance {
 }
 
 [[nodiscard]] auto subset_count(const Instance& instance) -> std::uint64_t {
-    return covarray::binomial(
-        static_cast<unsigned>(instance.array.columns()), instance.spec.strength()
-    );
+    return covarray::binomial(instance.array.columns(), instance.spec.strength());
 }
 
 [[nodiscard]] auto thread_counts() -> std::vector<unsigned> {
@@ -169,18 +169,18 @@ auto register_verifier(const std::string& name, const Instance& instance, Verify
 auto register_instance(const Instance& instance) -> void {
     const auto& name = instance.name;
     register_verifier(std::format("fast/{}/sequential", name), instance, [](const Instance& i) {
-        return covarray::verify_fast(i.array, i.spec);
+        return covarray::verify_fast(i.array, i.spec).value();
     });
     register_verifier(std::format("index/{}/sequential", name), instance, [](const Instance& i) {
-        return covarray::verify_index(i.array, i.spec);
+        return covarray::verify_index(i.array, i.spec).value();
     });
     // `threads == 0`: the automatic choice, which uses fewer threads (or
     // none) when the array is too small for all of them to pay off.
     register_verifier(std::format("fast/{}/threads:auto", name), instance, [](const Instance& i) {
-        return covarray::verify_fast_parallel(i.array, i.spec, 0);
+        return covarray::verify_fast_parallel(i.array, i.spec, 0).value();
     });
     register_verifier(std::format("index/{}/threads:auto", name), instance, [](const Instance& i) {
-        return covarray::verify_index_parallel(i.array, i.spec, 0);
+        return covarray::verify_index_parallel(i.array, i.spec, 0).value();
     });
     // Each kernel forced, sequential and on every hardware thread, to
     // compare them on the same instance (`fast/` and `index/` above use
@@ -194,13 +194,15 @@ auto register_instance(const Instance& instance) -> void {
             register_verifier(
                 std::format("fast-{}/{}/threads:{}", label, name, threads), instance,
                 [threads, kernel](const Instance& i) {
-                    return covarray::detail::verify_fast_with(i.array, i.spec, threads, kernel);
+                    return covarray::detail::verify_fast_with(i.array, i.spec, threads, kernel)
+                        .value();
                 }
             );
             register_verifier(
                 std::format("index-{}/{}/threads:{}", label, name, threads), instance,
                 [threads, kernel](const Instance& i) {
-                    return covarray::detail::verify_index_with(i.array, i.spec, threads, kernel);
+                    return covarray::detail::verify_index_with(i.array, i.spec, threads, kernel)
+                        .value();
                 }
             );
         }
@@ -209,13 +211,13 @@ auto register_instance(const Instance& instance) -> void {
         register_verifier(
             std::format("fast/{}/threads:{}", name, threads), instance,
             [threads](const Instance& i) {
-                return covarray::verify_fast_parallel(i.array, i.spec, threads);
+                return covarray::verify_fast_parallel(i.array, i.spec, threads).value();
             }
         );
         register_verifier(
             std::format("index/{}/threads:{}", name, threads), instance,
             [threads](const Instance& i) {
-                return covarray::verify_index_parallel(i.array, i.spec, threads);
+                return covarray::verify_index_parallel(i.array, i.spec, threads).value();
             }
         );
     }
@@ -224,9 +226,9 @@ auto register_instance(const Instance& instance) -> void {
 } // namespace
 
 auto main(int argc, char** argv) -> int {
-    // Ordered roughly by cost. The first three have the most t-subsets
-    // (0.9M to 5.4M); the last three exercise larger v^t per subset: exactly
-    // one full 64-bit word (2^6), v=3, and more than one word (3^4 = 81).
+    // The first three have the most t-subsets (0.9M to 5.5M); the other two
+    // IPOG-F arrays exercise exactly one full 64-bit word of tuples (2^6),
+    // and v=3.
     std::vector<Instance> instances;
     for (const auto* stem :
          {"t4_v2_k70_N111", "t3_v2_k226_N55", "t5_v2_k60_N277", "t6_v2_k15_N276",
@@ -254,7 +256,7 @@ auto main(int argc, char** argv) -> int {
     // Fail loudly rather than benchmark the wrong thing: the suite's
     // numbers only mean "cost of verifying a covering array" if they are.
     for (const auto& instance : instances) {
-        if (!covarray::verify_fast_parallel(instance.array, instance.spec).is_covering()) {
+        if (!covarray::verify_fast_parallel(instance.array, instance.spec).value().is_covering()) {
             std::fprintf(stderr, "covarray_bench: %s is not covering\n", instance.name.c_str());
             return 1;
         }

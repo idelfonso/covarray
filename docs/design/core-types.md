@@ -1,6 +1,6 @@
 # Core types
 
-This note defines the three foundational types for Phase 1 — `Error`,
+This note defines the three foundational types — `Error`,
 `Spec`, and `CoveringArray` — along with the storage layout and ownership
 rules they share. Implementation is tracked by #31 (`Error`), #32
 (`Spec`), and #33 (`CoveringArray`).
@@ -72,7 +72,7 @@ the owned buffer:
   single column's values across all rows.
 
 Column-major is **not** the default and is not being built now. It's
-called out here only because it was an actual candidate for Phase 1's
+called out here only because it was an actual candidate for the
 storage layout, and it's explicitly deferred: it may be introduced later as
 an alternative layout for the verification kernels specifically (#13), and
 only if a benchmark comparing row-major vs. column-major access

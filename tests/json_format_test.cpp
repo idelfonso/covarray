@@ -4,6 +4,9 @@
 
 #include <gtest/gtest.h>
 
+#include <cstddef>
+#include <string>
+
 namespace covarray {
 
 TEST(JsonFormat, UniformRoundTrip) {
@@ -142,6 +145,28 @@ TEST(JsonFormat, NonNumericSymbolIsRejected) {
     auto parsed = read_json_format(R"({"n":1,"k":2,"t":2,"levels":[2,2],"rows":[[0,"x"]]})");
     ASSERT_FALSE(parsed.has_value());
     EXPECT_EQ(parsed.error().code, ErrorCode::invalid_symbol);
+}
+
+// 2^32 + 2, which used to be cut down to strength 2.
+TEST(JsonFormat, StrengthBeyond32BitsIsRejected) {
+    auto parsed = read_json_format(R"({"n":1,"k":2,"t":4294967298,"levels":[2,2],"rows":[[0,0]]})");
+    ASSERT_FALSE(parsed.has_value());
+    EXPECT_EQ(parsed.error().code, ErrorCode::invalid_strength);
+}
+
+// Printing the nested value in the error message used to overflow the stack.
+TEST(JsonFormat, DeeplyNestedValueIsRejected) {
+    const std::size_t depth = 200'000;
+    const auto nested = std::string(depth, '[') + std::string(depth, ']');
+
+    auto level = read_json_format(R"({"n":0,"k":1,"t":2,"levels":[)" + nested + R"(],"rows":[]})");
+    ASSERT_FALSE(level.has_value());
+    EXPECT_EQ(level.error().code, ErrorCode::malformed_parameter_line);
+
+    auto cell =
+        read_json_format(R"({"n":1,"k":2,"t":2,"levels":[2,2],"rows":[[0,)" + nested + "]]}");
+    ASSERT_FALSE(cell.has_value());
+    EXPECT_EQ(cell.error().code, ErrorCode::invalid_symbol);
 }
 
 } // namespace covarray

@@ -40,16 +40,16 @@ cmake --build build/fuzz
 ```
 
 This produces one executable per parser in `build/fuzz/fuzz/`:
-`covarray_fuzz_text_format` and `covarray_fuzz_binary_format`. The CSV and
-JSON readers have no harness yet.
+`covarray_fuzz_text_format`, `covarray_fuzz_csv_format`,
+`covarray_fuzz_json_format` and `covarray_fuzz_binary_format`.
 
 ## Run
 
 Point it at a corpus directory — it reads the seeds there and also writes
 newly discovered interesting inputs back into that same directory, so use
 a scratch copy rather than the tracked `corpus/text_format/` seeds
-directly. For the binary reader, use `covarray_fuzz_binary_format` and the
-`corpus/binary_format/*.bin` seeds instead:
+directly. The other parsers work the same way, each with its own
+`corpus/<format>/` seeds:
 
 ```bash
 mkdir -p /tmp/fuzz_corpus
@@ -99,3 +99,9 @@ file's size instead of multiplying the header's fields
 (`src/binary_format.cpp`), with regression tests in
 `tests/binary_format_test.cpp`; `binary_format_fuzzer.cpp` now covers this
 reader.
+
+The JSON reader printed a bad level or cell in its error message with a
+recursive function, so a file with 200,000 nested brackets overflowed the
+stack. libFuzzer's default 4096-byte inputs are too short to nest that
+deeply, so this one was found by reading the code; it now names a nested
+value's type instead (`src/json_format.cpp`).
